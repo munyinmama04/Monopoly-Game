@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>Spanduk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#fff}svg{display:block;font-family:'Barlow Semi Condensed',sans-serif;font-weight:600}.b{font-family:'Bowlby One',sans-serif;font-weight:400}</style>
+<svg id="s" width="1024" height="768" viewBox="0 0 1024 768"></svg><script src="data.js"></script><script>{
+const ink='#10204a',red='#e31b2c',yel='#ffd400',grn='#008f45',blu='#1746b8',pnk='#ef2f8f',mid='text-anchor="middle"';
+const PC=[red,blu,grn,'#8d2fb0'],G=['#c0392b','#ef7f1a','#7f9c1f','#0f9f9a','#3568b8','#6d4bb0','#d1478c','#a8761b','#d35400','#34508f','#c2257a','#1e8449'];
+const paint=(x,y,s,t,a='start')=>`<g class="b" font-size="${s}" text-anchor="${a}" stroke-linejoin="round"><text x="${x+5}" y="${y+6}" fill="${blu}" stroke="${blu}" stroke-width="${s*.17}">${t}</text><text x="${x}" y="${y}" fill="${yel}" stroke="${yel}" stroke-width="${s*.17}">${t}</text><text x="${x}" y="${y}" fill="${red}">${t}</text></g>`;
+let h=`<rect width="1024" height="768" fill="#fffefa"/>`;
+// players as painted banner blocks
+let px=0;PL.forEach((p,i)=>{const on=i==0,w=on?331:231,H=on?112:92;h+=`<rect x="${px}" y="0" width="${w}" height="${H}" fill="${PC[i]}"/>`;
+  h+=tx(px+18,32,on?25:21,p.n,'fill="#fff" font-weight="700"')+`<text class="b" x="${px+17}" y="${on?84:73}" font-size="${on?47:34}" fill="${on?yel:'#fff'}">${f(p.c)}</text>`;
+  h+=tx(px+w-16,32,17,'Total '+f(p.w),'text-anchor="end" fill="#fff" font-weight="600"');
+  const bx=px+18,bw=w-34;h+=`<rect x="${bx}" y="${H-10-(on?4:0)}" width="${bw}" height="6" fill="#000" opacity=".28"/><rect x="${bx}" y="${H-10-(on?4:0)}" width="${bw*p.w/7000}" height="6" fill="#fff"/>`;px+=w});
+// headline
+h+=tx(36,166,24,'Haamid berhenti di',`fill="${ink}" font-weight="700"`)+paint(38,248,80,'Malioboro 2');
+h+=tx(38,304,24,'Melengkapi grup Malioboro.',`fill="${ink}" font-weight="700"`)+tx(38,334,24,'Sewa naik dari 180 menjadi 360.',`fill="${ink}" font-weight="500"`);
+// becak
+h+=`<g transform="translate(486 276)"><ellipse cx="100" cy="122" rx="120" ry="7" fill="${ink}" opacity=".15"/><path d="M20,36Q28,-8 92,2L98,40Z" fill="${grn}"/><path d="M20,36Q28,-8 60,0L58,38Z" fill="${yel}"/><path d="M14,40H104L98,92H34Q14,84 14,40Z" fill="${red}"/><path d="M22,50H94l-3,14H24Z" fill="#fff"/><path d="M98,78L150,86L186,96M150,86L142,44M130,42h24M98,60L142,50" stroke="${ink}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="128" y="34" width="28" height="8" rx="4" fill="${ink}"/>${[[44,94],[186,94]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="26" fill="#fffefa" stroke="${ink}" stroke-width="6"/><path d="${[0,30,60,90,120,150].map(a=>`M${x-24*Math.cos(rad(a))},${y-24*Math.sin(rad(a))}L${x+24*Math.cos(rad(a))},${y+24*Math.sin(rad(a))}`).join('')}" stroke="${ink}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="5" fill="${pnk}"/>`).join('')}</g>`;
+// whole board, small, with owners
+const mx=872,my=252,mR=112;T.map((t,i)=>[t,i]).sort((a,b)=>(a[1]==42)-(b[1]==42)).forEach(([t,i])=>{const [x,y]=at(i,mx,my,mR),q=mR/8/Math.sqrt(3);h+=`<polygon points="${hx(x,y,q+(i==42?5:-.4))}" fill="${i==42?yel:t.o!=null?PC[t.o]:t.c!=null?ink:'#cfd3dd'}"${i==42?` stroke="${ink}" stroke-width="3"`:''}/>`});
+h+=tx(mx,236,18,'Putaran 9',mid+` fill="${ink}" font-weight="500"`)+tx(mx,262,18,'Kas bank',mid+` fill="${ink}" font-weight="500"`)+`<text class="b" x="${mx}" y="290" font-size="25" ${mid} fill="${ink}">9.275</text>`;
+// street: the tiles around the player, big enough to read across a table
+const w=136,y0=424,H=170;h+=`<rect y="${y0+H-2}" width="1024" height="16" fill="${ink}"/>`;
+for(let k=-4;k<=4;k++){const i=42+k,t=T[(i+48)%48],x=512+k*w-w/2+(k<0?-14:k>0?14:0),me=!k,o=t.o!=null,c=t.c!=null,e=me?14:0,ty=y0-(me?26:0),hh=H+(me?26:0);
+  h+=`<rect x="${x+2-e}" y="${ty}" width="${w-4+2*e}" height="${hh}" fill="${c?ink:me?yel:o?PC[t.o]:t.g!=null?'#eef0f5':'#ffe9a8'}"/>`;
+  if(t.g!=null)h+=`<rect x="${x+2-e}" y="${ty}" width="${w-4+2*e}" height="${me?20:14}" fill="${G[t.g]}"/>`;
+  const col=c||(o&&!me)?'#fff':ink,X=x+w/2;
+  if(t.g!=null){h+=tx(X,ty+(me?56:46),me?25:21,t.n+' '+t.no,mid+` fill="${col}" font-weight="700"`)+`<text class="b" x="${X}" y="${ty+(me?112:86)}" font-size="${me?50:28}" ${mid} fill="${me?red:col}">${f(t.p)}</text>`;
+    h+=tx(X,ty+(me?144:114),18,o?'Milik '+PL[t.o].n:'Kosong',mid+` fill="${col}" font-weight="600"`)}
+  else{lines(t.n).forEach((v,m)=>h+=tx(X,ty+48+m*24,22,v,mid+` fill="${col}" font-weight="700"`));if(t.p)h+=`<text class="b" x="${X}" y="${ty+108}" font-size="28" ${mid} fill="${col}">${f(t.p)}</text>`+tx(X,ty+136,18,o?'Milik '+PL[t.o].n:'Kosong',mid+` fill="${col}" font-weight="600"`)}
+  PL.forEach((p,j)=>{if(p.at==i){const Y=y0+H-24;h+=`<path d="M${X-17},${Y+22}q0,-17 9,-22a12,12 0 1 1 16,0q9,5 9,22z" fill="${PC[j]}" stroke="#fff" stroke-width="3"/>`}});
+}
+// actions
+h+=`<rect x="24" y="640" width="500" height="104" fill="${red}"/><text class="b" x="52" y="710" font-size="50" fill="#fff">Beli</text><text class="b" x="498" y="710" font-size="50" text-anchor="end" fill="${yel}">900</text>`;
+h+=`<rect x="540" y="640" width="196" height="104" fill="${blu}"/><text class="b" x="638" y="702" font-size="29" ${mid} fill="#fff">Lelang</text>`;
+h+=`<rect x="754.5" y="642.5" width="167" height="99" fill="#fff" stroke="${ink}" stroke-width="5"/><text class="b" x="838" y="702" font-size="29" ${mid} fill="${ink}">Lewati</text>`;
+h+=`<path d="M958,674h36M958,692h36M958,710h36" stroke="${ink}" stroke-width="6"/>`;
+s.innerHTML=h}</script></html>

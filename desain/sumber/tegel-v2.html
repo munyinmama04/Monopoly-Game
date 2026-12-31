@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>Tegel</title>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Young+Serif&family=Asap+Condensed:wght@600;700;800&family=Alegreya+Sans:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;800&family=Sofia+Sans+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#64201f}svg{display:block}</style>
+<svg id="s" width="1024" height="768" viewBox="0 0 1024 768"></svg><script src="data.js"></script><script>{
+const F={a:["Caprasimo",400,"Asap Condensed",1],b:["Young Serif",400,"Alegreya Sans",1.06],c:["Plus Jakarta Sans",800,"Sofia Sans Condensed",1.02]}[location.hash.slice(1)||'a'];
+const D=`font-family="${F[0]}, serif" font-weight="${F[1]}"`,B=`font-family="${F[2]}, sans-serif" font-weight="700"`,z=F[3];
+const cx=512,cy=384,R=396,r=R/8/Math.sqrt(3),bone='#f3e9d6',ink='#2a1a17',deep='#123f42',mus='#e9ab2e',brick='#c9583f',mid='text-anchor="middle"';
+const PC=['#cc4630','#3b74a6','#8a9a35','#8d4f7c'];
+const G=['#9c3b2c','#d98a32','#6f7d3c','#2b7a78','#3f6c8e','#7a4a63','#c9766a','#8a6a3a','#b9532f','#2f4f6b','#a3465a','#3f7d56'];
+let h='';
+const sp=R/8,row=sp*Math.sqrt(3)/2,inlay=[];
+for(let q=-8;q<=8;q++)for(let p=-12;p<=12;p++){const x=cx+sp*(p+q/2),y=cy+row*q;if(Math.max(Math.abs(p),Math.abs(q),Math.abs(p+q))>7)continue;
+  if(Math.abs(q)<=3&&Math.abs(x-cx)<=sp*3.6-(q%2?0:sp*.1)){inlay.push([x,y]);continue}
+  const v=((p-q)%3+3)%3;h+=`<polygon points="${hx(x,y,r)}" fill="${['#1f6668','#237174','#1b5b5e'][v]}"/>`;
+  for(let k=0;k<6;k++){const a=60*k-90,P=(m,d)=>[x+r*m*Math.cos(rad(a+d)),y+r*m*Math.sin(rad(a+d))];h+=`<path d="M${x},${y}L${P(.5,26)}L${P(.86,0)}L${P(.5,-26)}Z" fill="${v?'#5fa19c':brick}" opacity="${v?.55:.8}"/>`}
+  h+=`<circle cx="${x}" cy="${y}" r="3.6" fill="${mus}"/>`}
+// calm inlay: the same tiles without a motif
+h+=inlay.map(([x,y])=>`<polygon points="${hx(x,y,r+3.2)}" fill="${bone}"/>`).join('')+inlay.map(([x,y])=>`<polygon points="${hx(x,y,r+.5)}" fill="${deep}"/>`).join('');
+const st=(c,w=3)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const IC={START:c=>`<path d="M-11,0H9M1,-8L10,0L1,8" ${st(c,4.5)}/>`,Penjara:c=>`<rect x="-10" y="-9" width="20" height="18" rx="2" ${st(c)}/><path d="M-3.4,-9V9M3.4,-9V9" ${st(c)}/>`,
+ Kasino:(c,b)=>`<g transform="rotate(-10)"><rect x="-10" y="-10" width="20" height="20" rx="4.5" fill="${c}"/>${[[-5,-5],[5,-5],[0,0],[-5,5],[5,5]].map(([a,d])=>`<circle cx="${a}" cy="${d}" r="2" fill="${b}"/>`).join('')}</g>`,
+ 'Masuk Penjara':(c,b)=>`<path d="M-5.5,-2V-5a5.5,5.5 0 0 1 11,0V-2" ${st(c,3.4)}/><rect x="-9.5" y="-2" width="19" height="13" rx="2.5" fill="${c}"/><circle cy="3.4" r="2" fill="${b}"/><path d="M0,3V7" stroke="${b}" stroke-width="2"/>`,
+ Kursus:c=>`<path d="M0,-9L14,-2.5L0,4L-14,-2.5Z" fill="${c}"/><path d="M-7.5,2.5V7.5q7.5,5 15,0V2.5L0,6Z" fill="${c}"/><path d="M12,-2V6" ${st(c,2)}/>`,
+ 'Keliling Kota':c=>`<path transform="rotate(40) scale(1.12)" d="M0,-11Q2,-11 2,-7V-3L11,3V5.5L2,3V8L5,10.5V12L0,10.8L-5,12V10.5L-2,8V3L-11,5.5V3L-2,-3V-7Q-2,-11 0,-11Z" fill="${c}"/>`,
+ 'Dana Umum':(c,b)=>`<path d="M-10,-1.5q0,-8 10,-8t10,8z" fill="${c}"/><rect x="-10" y="0" width="20" height="9" rx="1.5" fill="${c}"/><rect x="-2.5" y="-3" width="5" height="6.5" rx="1" fill="${c}" stroke="${b}" stroke-width="1.6"/>`,
+ Kesempatan:c=>`<text y="9" font-size="27" ${mid} ${D} fill="${c}">?</text>`,Pajak:c=>`<path d="M7,-8L-7,8" ${st(c,3)}/><circle cx="-5.5" cy="-5" r="3.2" ${st(c,2.6)}/><circle cx="5.5" cy="5" r="3.2" ${st(c,2.6)}/>`,
+ 'PLTS Surya':c=>`<circle r="5" fill="${c}"/><path d="${[0,45,90,135,180,225,270,315].map(a=>`M${8*Math.cos(rad(a))},${8*Math.sin(rad(a))}L${11*Math.cos(rad(a))},${11*Math.sin(rad(a))}`).join('')}" ${st(c,2.4)}/>`,'PLTU Bara':c=>`<path d="M2,-11L-7,2H-1L-3,11L7,-3H1Z" fill="${c}"/>`,
+ Stasiun:(c,b)=>`<rect x="-8" y="-11" width="16" height="17" rx="4.5" fill="${c}"/><rect x="-5" y="-7" width="10" height="6" rx="1" fill="${b}"/><circle cx="-4" cy="2.6" r="1.4" fill="${b}"/><circle cx="4" cy="2.6" r="1.4" fill="${b}"/><path d="M-5,7L-8,11M5,7L8,11" ${st(c,2.2)}/>`,
+ 'Tol Lingkar':(c,b)=>`<path d="M-4,-10H4L10,10H-10Z" fill="${c}"/><path d="M0,-7V-3M0,0V3M0,6V9" stroke="${b}" stroke-width="2"/>`};
+const LB={START:'Start',Penjara:'Jenguk','Masuk Penjara':'Penjara','Keliling Kota':'Wisata','PLTS Surya':'Surya','PLTU Bara':'Bara','Tol Lingkar':'Tol'};
+T.forEach((t,i)=>{const [x,y]=at(i,cx,cy,R),o=t.o!=null,me=i==42,id='c'+i,E=`${B} ${mid}`;
+  const bg=t.g!=null?bone:t.c!=null?deep:t.u?mus:t.n=='Kesempatan'?brick:t.n=='Pajak'?'#8b3a2e':'#2b7a78',fg=t.u?ink:t.c!=null?mus:bone,tc=t.u?ink:bone;
+  h+=`<polygon points="${hx(x,y,r-.8)}" fill="${bg}"/><clipPath id="${id}"><polygon points="${hx(x,y,r-.8)}"/></clipPath>`;
+  if(t.g!=null)h+=`<rect clip-path="url(#${id})" x="${x-30}" y="${y-30}" width="60" height="18" fill="${G[t.g]}"/>`;
+  if(o)h+=`<rect clip-path="url(#${id})" x="${x-30}" y="${y+13.5}" width="60" height="20" fill="${PC[t.o]}"/>`;
+  if(t.g!=null){h+=tx(x,y+(o?4:1.5),(t.n.length>8?11.6:12.8)*z,t.n,`${E} fill="${ink}"`);if(!o)h+=tx(x,y+14.5,12.4*z,f(t.p),`${E} fill="${ink}"`);
+    else for(let b=0;b<t.l;b++){const bx=x-(t.l-1)*4.7+b*9.4;h+=t.l>1?`<path d="M${bx-3.8},${y+23.4}v-5.2l3.8,-3.5l3.8,3.5v5.2z" fill="${bone}"/>`:`<path d="M${x-4.2},${y+24}v-5.6l4.2,-3.8l4.2,3.8v5.6z" fill="${bone}"/>`}}
+  else{const c=t.c!=null,lab=LB[t.n]||t.n;h+=`<g transform="translate(${x} ${y-(c?5:t.u?8:7)}) scale(${c?1.06:.84})">${IC[t.n](fg,bg)}</g>`;
+    h+=tx(x,y+(t.u?10.5:c?17:13),lab.length>8?9.8:11.6*z,lab,`${E} fill="${tc}"`);
+    if(t.u&&!o)h+=tx(x,y+21,11*z,f(t.p),`${E} fill="${tc}"`)}
+});
+{const [x,y]=at(42,cx,cy,R);h+=`<polygon points="${hx(x,y,r+.6)}" fill="none" stroke="${mus}" stroke-width="4"/>`}
+PL.forEach((p,i)=>{const [x,y]=at(p.at,cx,cy,R),X=x+[47,0,48,0][i],Y=y+[0,50,0,-50][i];
+  h+=`<ellipse cx="${X}" cy="${Y+16}" rx="16" ry="5" fill="#0b2f31" opacity=".55"/><path d="M${X-13},${Y+15}q0,-13 7,-17a9,9 0 1 1 12,0q7,4 7,17z" fill="${PC[i]}" stroke="${bone}" stroke-width="2.5"/>`});
+// inlay content: one name, one price, one reason, three choices
+h+=tx(cx,312,38,'Malioboro 2',`${D} ${mid} fill="${bone}"`)+tx(cx,344,18.5*z,'Grup lengkap, sewa jadi 360',`${B} ${mid} fill="#a9d0c8"`);
+h+=`<rect x="372" y="370" width="280" height="62" rx="10" fill="${mus}"/>`+tx(394,411,27,'Beli',`${D} fill="${ink}"`)+tx(630,411,27,'900',`${D} text-anchor="end" fill="${ink}"`);
+h+=[['Lelang',372],['Lewati',517]].map(([t,x])=>`<rect x="${x}" y="444" width="135" height="50" rx="10" fill="#24686a"/>`+tx(x+67.5,475.5,20*z,t,`${B} ${mid} fill="${bone}"`)).join('');
+// players
+PL.forEach((p,i)=>{const L=i==0||i==3,top=i<2,x=L?24:1000,an=`text-anchor="${L?'start':'end'}"`,on=i==0;
+  const pts=L?(top?'0,0 268,0 154,196 0,196':'0,572 154,572 268,768 0,768'):(top?'1024,0 756,0 870,196 1024,196':'1024,572 870,572 756,768 1024,768');
+  h+=`<polygon points="${pts}" fill="${on?PC[0]:'#4c1716'}"/>`;
+  const N=(y)=>tx(x,y,24,p.n,`${D} ${an} fill="${bone}"`),C=y=>tx(x,y,43,f(p.c),`${D} ${an} fill="${on?'#fff':bone}"`),K=y=>tx(x,y,17*z,'Kekayaan '+f(p.w),`${B} ${an} fill="${on?'#ffe3d3':'#d9b9a6'}"`);
+  h+=top?N(40)+C(85)+K(113):K(634)+C(680)+N(712);
+  const bw=138,bx=L?24:1000-bw,Yb=top?125:726,pw=bw*p.w/7000;h+=`<rect x="${bx}" y="${Yb}" width="${bw}" height="8" rx="4" fill="#000" opacity=".28"/><rect x="${L?bx:bx+bw-pw}" y="${Yb}" width="${pw}" height="8" rx="4" fill="${on?bone:PC[i]}"/>`;
+  T.filter(t=>t.o==i).forEach((t,m)=>{const X=L?33+m*21:991-m*21;h+=`<polygon points="${hx(X,top?157:751,9.5)}" fill="${t.g!=null?G[t.g]:mus}" stroke="${bone}" stroke-width="1.5"/>`});
+});
+const sm=`${B} fill="#d9b9a6"`,bg=`${D} fill="${bone}"`;
+h+=tx(24,318,17*z,'Putaran',sm)+tx(24,347,27,'9',bg)+tx(1000,318,17*z,'Kas bank',sm+' text-anchor="end"')+tx(1000,347,27,'9.275',bg+' text-anchor="end"');
+h+=`<path d="M25,430h26M25,440h26M25,450h26" ${st(bone,3.5)}/>`;
+s.innerHTML=h}</script></html>

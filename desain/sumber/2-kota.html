@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>Kota Tumbuh</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#1a9bb0}svg{display:block;font-family:'Baloo 2',sans-serif;font-weight:600}.t{font-family:'Barlow Condensed',sans-serif;font-weight:700}</style>
+<svg id="s" width="1024" height="768" viewBox="0 0 1024 768"></svg><script src="data.js"></script><script>{
+const cx=438,cy=380,R=384,r=R/8/Math.sqrt(3),ink='#16323b',mid='text-anchor="middle"';
+const PC=['#f0483e','#2a66c8','#f2a900','#8a45b5'],PT=['#ffd9d3','#d3e2ff','#ffecb5','#ead8f7'];
+const G=['#c0392b','#e67e22','#7f8c1f','#0f8f8a','#3568b8','#6d4bb0','#d1478c','#a8761b','#d35400','#34508f','#b0307a','#1e8449'];
+let h=`<defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#27b0bf"/><stop offset="1" stop-color="#1187a5"/></linearGradient><linearGradient id="gr" x2="0" y2="1"><stop stop-color="#a5d165"/><stop offset="1" stop-color="#7dbb52"/></linearGradient><linearGradient id="vl" x2="1"><stop stop-color="#7f9bb0"/><stop offset="1" stop-color="#55738b"/></linearGradient><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#7a2a78"/><stop offset="1" stop-color="#f08a5d"/></linearGradient></defs><rect width="1024" height="768" fill="url(#sea)"/>`;
+[[20,60],[90,130],[14,680],[70,630],[770,40],[820,92],[790,700],[830,650],[24,250],[850,560]].forEach(([x,y])=>h+=`<path d="M${x},${y}q9,-8 18,0t18,0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>`);
+const isl=(q,dy,c)=>`<polygon points="${hx(cx,cy+dy,q,0)}" fill="${c}" stroke="${c}" stroke-width="26" stroke-linejoin="round"/>`;
+h+=isl(408,10,'#0d7189')+isl(408,2,'#efcf8b')+isl(394,0,'#f8e2ae')+`<polygon points="${hx(cx,cy,350,0)}" fill="url(#gr)"/>`;
+h+=`<clipPath id="in"><polygon points="${hx(cx,cy,352,0)}"/></clipPath><g clip-path="url(#in)">`;
+// river, volcano, terraces, road
+h+=`<path d="M520,290Q668,300 640,372T690,480T640,700" fill="none" stroke="#d9f3f2" stroke-width="30"/><path d="M520,290Q668,300 640,372T690,480T640,700" fill="none" stroke="#38b6c9" stroke-width="22"/>`;
+h+=`<ellipse cx="452" cy="318" rx="176" ry="24" fill="#6ea843"/><path d="M292,318Q392,268 424,176Q446,166 470,176Q505,268 612,318Q452,346 292,318Z" fill="url(#vl)"/><path d="M448,170Q459,172 470,176Q505,268 612,318Q540,331 470,331Q500,260 448,170Z" fill="#3f5b73" opacity=".45"/><path d="M424,176Q446,186 470,176L476,192Q462,200 460,226Q457,240 451,222Q448,204 440,206Q433,232 427,214Q426,198 419,193Z" fill="#f2632f"/><path d="M430,179Q446,186 464,179Q452,196 448,196Q440,194 430,179Z" fill="#ffc53a"/><path d="M447,172q-18,-16 -2,-30q-14,-20 14,-29q26,-11 34,8q26,2 18,22q-8,15 -28,10q-14,2 -12,19z" fill="#fff" opacity=".85"/>`;
+for(let k=0;k<6;k++)h+=`<path d="M${120-k*2},${322+k*15}Q${200+k*8},${286+k*15} ${268+k*3},${330+k*15}" fill="none" stroke="${k%2?'#5f9e3b':'#cfe36b'}" stroke-width="13" stroke-linecap="round"/>`;
+h+=`<path d="M110,440Q230,420 262,520T250,720" fill="none" stroke="#f3e3bd" stroke-width="20"/><path d="M110,440Q230,420 262,520T250,720" fill="none" stroke="#cdb581" stroke-width="2" stroke-dasharray="10 9"/>`;
+const palm=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="10" cy="1" rx="15" ry="4" fill="#4d8a31" opacity=".6"/><path d="M-2,0Q2,-18 -1,-34L4,-34Q7,-17 4,0Z" fill="#8a5a33"/>${[-150,-115,-65,-30,10,170].map(a=>`<path d="M1,-34q12,-8 24,2q-12,-1 -24,-2z" transform="rotate(${a} 1 -34)" fill="#2f8a4b" stroke="#2f8a4b" stroke-width="3" stroke-linejoin="round"/>`).join('')}</g>`;
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" cy="0" rx="13" ry="4" fill="#4d8a31" opacity=".6"/><rect x="-2" y="-9" width="4" height="9" fill="#8a5a33"/><circle cy="-17" r="11" fill="#3c9a4f"/><circle cx="-3" cy="-20" r="6" fill="#62b95f"/></g>`;
+[[300,130,1],[570,140,1],[330,160,.8],[660,300,1],[140,470,1],[700,560,1],[210,610,1.1],[170,560,.8],[655,625,1]].forEach(a=>h+=palm(...a));
+[[260,200,1],[282,214,.8],[540,190,1],[232,232,.9],[590,205,.8],[720,430,1],[694,410,.8],[160,520,.9],[650,540,.9],[230,665,.9]].forEach(a=>h+=tree(...a));
+h+='</g>';
+// plots
+const house=(x,y,c,l)=>{const w='#fff',d='rgba(0,0,0,.22)';
+  if(l==1)return `<rect x="${x-7}" y="${y-8}" width="14" height="9" fill="${w}"/><path d="M${x-10},${y-7}L${x},${y-15}L${x+10},${y-7}Z" fill="${c}"/><rect x="${x-2}" y="${y-5}" width="4" height="6" fill="${ink}"/>`;
+  if(l==2)return `<rect x="${x-11}" y="${y-10}" width="22" height="11" fill="${w}"/><rect x="${x+3}" y="${y-10}" width="8" height="11" fill="${d}"/><path d="M${x-14},${y-9}L${x-6},${y-19}H${x+7}L${x+14},${y-9}Z" fill="${c}"/><rect x="${x-7}" y="${y-6}" width="4" height="7" fill="${ink}"/>`;
+  return `<rect x="${x-9}" y="${y-24}" width="18" height="25" fill="${c}"/><rect x="${x+3}" y="${y-24}" width="6" height="25" fill="${d}"/><rect x="${x-11}" y="${y-27}" width="22" height="4" fill="${ink}"/>`+[0,1,2].map(k=>`<rect x="${x-6}" y="${y-20+k*7}" width="3.5" height="4" fill="#fff6c9"/><rect x="${x-.5}" y="${y-20+k*7}" width="3.5" height="4" fill="#fff6c9"/>`).join('')};
+T.map((t,i)=>[i,...at(i,cx,cy,R)]).sort((a,b)=>a[2]-b[2]).forEach(([i,x,y])=>{const t=T[i],o=t.o!=null,me=i==42,c=t.c!=null;
+  const top=me?'#ffe14d':o?PT[t.o]:c?ink:t.k?'#fff3d6':'#fff',side=o?PC[t.o]:c?'#081c22':'#c9b88f',cy2=me?y-6:y;
+  h+=`<polygon points="${hx(x,y+8,r-.6)}" fill="${side}"/><polygon points="${hx(x,cy2,r-.6)}" fill="${top}"${o?` stroke="${PC[t.o]}" stroke-width="2"`:''}/>`;
+  h+=`<clipPath id="c${i}"><polygon points="${hx(x,cy2,r-1.6)}"/></clipPath>`;
+  if(t.g!=null)h+=`<rect clip-path="url(#c${i})" x="${x-30}" y="${cy2+15}" width="60" height="16" fill="${G[t.g]}"/>`;
+  const col=c?'#fff':ink,q=`class="t" text-anchor="middle" fill="${col}"`,L=lines(t.n);
+  if(t.g!=null){h+=tx(x,cy2+(o?11:0),t.n.length>8?11.5:12.5,t.n,q);if(!o)h+=tx(x,cy2+12,12,f(t.p),q)}
+  else{L.forEach((w,m)=>h+=tx(x,cy2+4+(m-(L.length-1)/2)*11.5-(t.p?3:0),L.length<2&&w.length>9?10:11.5,w,q));if(t.p&&!o)h+=tx(x,cy2+20,11,f(t.p),q)}
+  if(o&&t.l)h+=house(x,y-2,PC[t.o],t.l);
+});
+{const [x,y]=at(42,cx,cy,R);h+=`<polygon points="${hx(x,y-6,r+1.5)}" fill="none" stroke="#fff" stroke-width="4"/>`}
+PL.forEach((p,i)=>{const [x,y]=at(p.at,cx,cy,R),X=x+[46,0,48,0][i],Y=y+[2,50,4,-46][i];h+=`<ellipse cx="${X+4}" cy="${Y+17}" rx="17" ry="5" fill="#000" opacity=".22"/><path d="M${X-13},${Y+16}q0,-13 7,-17a9.5,9.5 0 1 1 12,0q7,4 7,17z" fill="${PC[i]}" stroke="#fff" stroke-width="3"/>`});
+// deed card
+const X=268,Y=326,W=340;
+h+=`<rect x="${X}" y="${Y+8}" width="${W}" height="318" rx="22" fill="#24582e" opacity=".45"/><rect x="${X}" y="${Y}" width="${W}" height="318" rx="22" fill="#fff"/><clipPath id="hd"><path d="M${X},${Y+22}q0,-22 22,-22h${W-44}q22,0 22,22v84h-${W}z"/></clipPath><g clip-path="url(#hd)"><rect x="${X}" y="${Y}" width="${W}" height="106" fill="url(#dusk)"/><circle cx="${X+250}" cy="${Y+80}" r="26" fill="#ffd27a"/>`;
+[[0,44,40],[36,60,34],[66,36,46],[108,52,30],[196,40,36],[228,30,30],[254,56,40],[290,42,50]].forEach(([a,b,c])=>h+=`<rect x="${X+a}" y="${Y+106-b}" width="${c}" height="${b}" fill="#4a1f5c"/>`+[0,1].map(k=>`<rect x="${X+a+7+k*13}" y="${Y+114-b}" width="5" height="7" fill="#ffd27a"/>`).join(''));
+h+=`<path d="M${X+158},${Y+106}v-22h4v-26l6,-26l6,26v26h4v22z" fill="#fff"/><rect x="${X+154}" y="${Y+96}" width="28" height="10" fill="#fff"/><path d="M${X+163},${Y+58}h10M${X+162},${Y+84}h12" stroke="#d9a520" stroke-width="3"/>`;
+[118,214].forEach(a=>h+=`<path d="M${X+a},${Y+106}v-58M${X+a-11},${Y+58}q0,-9 11,-9t11,9" stroke="#1b0f2a" stroke-width="3" fill="none"/>`+[[-11,60],[11,60],[0,44]].map(([m,n])=>`<circle cx="${X+a+m}" cy="${Y+n}" r="5.5" fill="#fff3c4"/>`).join(''));
+h+='</g>';
+h+=tx(X+20,Y+142,30,'Malioboro 2',`fill="${ink}" font-weight="800"`)+tx(X+W-20,Y+144,38,'900',`text-anchor="end" fill="${ink}" font-weight="800"`);
+h+=tx(X+20,Y+170,17,'Melengkapi grup. Sewa 180 menjadi 360.',`fill="${ink}" font-weight="500"`);
+h+=`<rect x="${X+16}" y="${Y+190}" width="${W-32}" height="58" rx="16" fill="#a92a22"/><rect x="${X+16}" y="${Y+186}" width="${W-32}" height="56" rx="16" fill="${PC[0]}"/>`+tx(X+W/2,Y+223,26,'Beli',mid+' fill="#fff" font-weight="800"');
+h+=[['Lelang',16],['Lewati',174]].map(([t,a])=>`<rect x="${X+a}" y="${Y+256}" width="150" height="48" rx="14" fill="#e3f1f3"/>`+tx(X+a+75,Y+287,20,t,mid+` fill="${ink}" font-weight="700"`)).join('');
+// players
+PL.forEach((p,i)=>{const x=880,y=14+i*148,on=i==0,w=130,c=on?'#fff':ink;
+  h+=`<rect x="${x}" y="${y+5}" width="${w}" height="136" rx="18" fill="#0a5a70" opacity=".6"/><rect x="${x}" y="${y}" width="${w}" height="136" rx="18" fill="${on?PC[0]:'#fff'}"/><rect x="${x+12}" y="${y+14}" width="22" height="22" rx="11" fill="${on?'#fff':PC[i]}"/>`;
+  h+=tx(x+42,y+32,20,p.n,`fill="${c}" font-weight="700"`)+tx(x+12,y+76,38,f(p.c),`fill="${c}" font-weight="800"`);
+  h+=`<rect x="${x+12}" y="${y+88}" width="106" height="9" rx="4.5" fill="#000" opacity=".16"/><rect x="${x+12}" y="${y+88}" width="${106*p.w/7000}" height="9" rx="4.5" fill="${on?'#fff':PC[i]}"/>`;
+  h+=tx(x+12,y+120,15,'Total '+f(p.w),`fill="${c}" font-weight="600"`)});
+h+=tx(880,640,16,'Kas bank','fill="#fff" font-weight="500"')+tx(880,668,28,'9.275','fill="#fff" font-weight="800"')+tx(880,700,16,'Putaran 9','fill="#fff" font-weight="500"');
+h+=`<rect x="962" y="706" width="48" height="48" rx="14" fill="#fff"/><path d="M976,722h20M976,730h20M976,738h20" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+s.innerHTML=h}</script></html>
