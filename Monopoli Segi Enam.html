@@ -636,6 +636,7 @@ function loadState(){
     data.tilesState.forEach((st,i)=>{tiles[i].owner=st.owner;tiles[i].lv=st.lv;tiles[i].mort=st.mort});
     $('log').innerHTML=data.logHtml||'';
     sel=S.pl[S.turn].pos;
+    customCfg=S.pl.map(p=>({name:p.name,perk:p.perk}));
     return true;
   }catch{return false}
 }
@@ -826,18 +827,20 @@ function giveStartSalary(k,exact){
   log(msg);toast(msg);
 }
 
-function moveAnimate(k,steps,cb){
-  const spd=+$('spd').value;
-  if(steps<=0||(isBot(k)&&spd<=100)){advanceImmediate(k,steps);cb();return}
-  S.anim=true;let left=steps;const stepDelay=isBot(k)?C.botStepMs:C.stepMs,s0=S;
+// S.anim + S.walk (steps left) are saved, so a walk cut off by closing the game resumes on load
+function moveAnimate(k,steps,delay=0){
+  const spd=+$('spd').value,stepDelay=isBot(k)?C.botStepMs:C.stepMs,s0=S;
+  const done=()=>{S.anim=false;land(k);afterLand(k)};
+  if(steps<=0||(isBot(k)&&spd<=100)){advanceImmediate(k,steps);done();return}
+  S.anim=true;S.walk=steps;saveState();
   function tick(){
     if(S!==s0)return; // a new game started mid-walk
-    if(left<=0){S.anim=false;cb();return}
+    if(S.walk<=0)return done();
     const p=S.pl[k],next=(p.pos+1)%T;
-    if(next==0){p.laps++;giveStartSalary(k,left==1)}
-    p.pos=next;left--;playSfx('step');draw();setTimeout(tick,stepDelay);
+    if(next==0){p.laps++;giveStartSalary(k,S.walk==1)}
+    p.pos=next;S.walk--;playSfx('step');draw();setTimeout(tick,stepDelay);
   }
-  tick();
+  if(delay){draw();setTimeout(tick,delay)}else tick();
 }
 function advanceImmediate(k,n){
   const p=S.pl[k],np=(p.pos+n+T)%T;
@@ -915,15 +918,13 @@ function roll(){
     else{S.c20=0;S.extra=false}
   }
   log(w+' lempar '+a+'+'+b+'='+d+(dbl?' (kembar)':'')+' → '+tiles[(p.pos+d)%T].name);
-  const go=()=>moveAnimate(k,d,()=>{land(k);afterLand(k)});
   // let the dice finish shuffling before the token moves (skipped for fast bots)
-  if(G&&C.diceMs>0&&!(isBot(k)&&+$('spd').value<=100)){const s0=S;S.anim=true;draw();setTimeout(()=>{if(S!==s0)return;S.anim=false;go()},C.diceMs+50)}
-  else go();
+  moveAnimate(k,d,G&&C.diceMs>0?C.diceMs+50:0);
 }
 function afterLand(k){
   const t=tiles[S.pl[k].pos];
   if(S.phase=='roll'&&t.owner==k&&S.pl[k].alive&&canBuild(t,k))S.phase='build';
-  if(S.phase=='roll')endTurn();else{draw();scheduleBot()}
+  if(S.phase=='roll')endTurn();else{saveState();draw();scheduleBot()}
 }
 function payJail(){
   const p=S.pl[S.turn];
@@ -960,7 +961,7 @@ function travelTo(idx){
   const k=S.turn,p=S.pl[k],c=C.travelCost;if(S.phase!='travel'||p.cash<c||idx==p.pos)return;
   p.cash-=c;S.bank+=c;const dist=(idx-p.pos+T)%T;
   log(pName(k)+' berwisata (-'+c+') ke '+tiles[idx].name);S.phase='roll';
-  moveAnimate(k,dist,()=>{land(k);afterLand(k)});
+  moveAnimate(k,dist);
 }
 
 function skipPhase(){if(S.phase=='buy'){startAuction(tiles[S.pl[S.turn].pos]);return}endTurn()}
@@ -1485,7 +1486,10 @@ document.onkeydown=e=>{
 };
 
 applyCfg();
-if(loadState()){draw();scheduleBot();toast('Permainan sebelumnya dipulihkan')}else{init()}
+if(loadState()){
+  draw();scheduleBot();toast('Permainan sebelumnya dipulihkan');
+  if(S.anim)moveAnimate(S.turn,S.walk||0); // saves from before S.walk existed have no step count: land where the token stands
+}else{init()}
 </script>
 </body>
 </html>
