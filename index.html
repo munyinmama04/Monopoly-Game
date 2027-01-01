@@ -318,6 +318,12 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 #cfgModal .modal{height:calc(.8*var(--vh));width:min(85vw,calc(900*var(--k)))}
 .head{margin-bottom:calc(12*var(--k))}
 .modal .head h2{margin:0 calc(8*var(--k))}
+.modal .head h2:first-child{margin-left:0}
+.head{flex-wrap:nowrap}
+.modal .x{margin-left:auto;flex:none;width:max(44px,calc(46*var(--k)));padding:0;display:grid;place-items:center}
+.x svg{width:calc(20*var(--k));height:calc(20*var(--k))}
+#cfgOk{margin-right:auto;background:var(--bone);color:var(--ink);font-weight:700;border-radius:calc(9*var(--k));padding:calc(8*var(--k)) calc(16*var(--k))}
+#cfgOk:empty{visibility:hidden}
 .modal{outline:0}
 #sureModal .modal{width:min(85vw,calc(560*var(--k)))}
 #cfgBody,#helpList{flex:1;min-height:0;overflow:auto}
@@ -387,7 +393,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 
 <div id="menuModal" class="modal-bg" hidden>
   <div class="modal">
-    <h2>Monopoli Segi Enam</h2>
+    <div class="row head"><h2>Monopoli Segi Enam</h2><button class="x" aria-label="Tutup"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></div>
     <div class="cols"><div>
     <div class="menu-acts">
       <button id="lobbyBtn">Permainan Baru</button>
@@ -434,7 +440,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 
 <div id="lobbyModal" class="modal-bg" hidden>
   <div class="modal big">
-    <div class="row head"><button class="back">← Kembali</button><h2>Permainan Baru</h2></div>
+    <div class="row head"><button class="back">← Kembali</button><h2>Permainan Baru</h2><button class="x" aria-label="Tutup"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></div>
     <div class="setup">
       <span>Jumlah pemain</span>
       <div><select id="np"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select><div class="seg"></div></div>
@@ -468,11 +474,12 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 
 <div id="cfgModal" class="modal-bg" hidden>
   <div class="modal">
-    <div class="row head"><button class="back">← Kembali</button><h2>Pengaturan Game</h2></div>
+    <div class="row head"><button class="back">← Kembali</button><h2>Pengaturan Game</h2><button class="x" aria-label="Tutup"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></div>
     <div class="tabs" id="cfgTabs"></div>
     <div id="cfgBody"></div>
     <div class="note">* berlaku saat Permainan Baru. Semua pengaturan lain langsung berlaku di permainan yang sedang berjalan dan tersimpan di browser.</div>
     <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <span id="cfgOk" role="status"></span>
       <button class="ghost" id="cfgReset">Reset Semua</button>
       <button class="main" id="cfgSave">Simpan</button>
     </div>
@@ -481,7 +488,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 
 <div id="helpModal" class="modal-bg" hidden>
   <div class="modal">
-    <div class="row head"><button class="back">← Kembali</button><h2>Panduan Monopoli Segi Enam</h2></div>
+    <div class="row head"><button class="back">← Kembali</button><h2>Panduan Monopoli Segi Enam</h2><button class="x" aria-label="Tutup"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></div>
     <ul id="helpList"></ul>
   </div>
 </div>
@@ -1523,14 +1530,14 @@ function sure(q,why,no,yes,fn){
   $('sureNo').onclick=()=>$('sureModal').hidden=true;$('sureYes').onclick=()=>{$('sureModal').hidden=true;fn()};
   $('sureModal').hidden=false;
 }
-// Kembali, Esc and a click beside the dialog all lead back to the menu
-document.querySelectorAll('.back').forEach(b=>{
-  const m=b.closest('.modal-bg'),go=()=>{m.hidden=true;$('menuModal').hidden=false};
+// Kembali, Esc and a click beside the dialog lead back to the menu; X leads straight to the board
+document.querySelectorAll('.back,.x').forEach(b=>{
+  const m=b.closest('.modal-bg'),back=b.className=='back',go=()=>{m.hidden=true;if(back)$('menuModal').hidden=false};
   b.onclick=()=>{
     if(m.id=='lobbyModal')saveLobbyCustom();
     if(m.id=='cfgModal'&&JSON.stringify(readCfg())!=JSON.stringify(C))sure('Buang perubahan?','Perubahan di Pengaturan belum disimpan.','Lanjut mengubah','Buang',go);else go();
   };
-  m.onclick=e=>{if(e.target===m)b.click()};
+  if(back)m.onclick=e=>{if(e.target===m)b.click()};
 });
 // only the top dialog can be used: everything behind it is off for touch, Tab and screen readers
 const MODALS=[...document.querySelectorAll('.modal-bg')],openModals=()=>MODALS.filter(m=>!m.hidden);let topModal=null,focusBack=null;
@@ -1542,12 +1549,19 @@ function stackModals(){
   (top?top.firstElementChild:focusBack)?.focus({preventScroll:true});
 }
 {const o=new MutationObserver(stackModals);MODALS.forEach(m=>o.observe(m,{attributes:true,attributeFilter:['hidden']}))}
-$('cfgBtn').onclick=()=>{$('menuModal').hidden=true;renderCfg(C);cfgTab('Uang');$('cfgModal').hidden=false};
+$('cfgBtn').onclick=()=>{$('menuModal').hidden=true;renderCfg(C);cfgTab('Uang');$('cfgOk').textContent='';$('cfgModal').hidden=false};
 $('cfgReset').onclick=()=>{const t=$('cfgTabs').querySelector('.on').textContent;renderCfg(clone(DEF));cfgTab(t)};
+let cfgOkT=null;
 $('cfgSave').onclick=()=>{
-  C=readCfg();try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch{}
+  let msg='✓ Pengaturan tersimpan';
+  C=readCfg();try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch{msg='Berlaku sekarang, tetapi gagal disimpan di browser'}
   S.decks={dana:[],kes:[]}; // reshuffle so edited cards take effect now
-  applyCfg();$('cfgModal').hidden=true;saveState();draw();scheduleBot();toast('Pengaturan disimpan');
+  applyCfg();saveState();draw();scheduleBot();
+  // stay on the same tab and place, showing the values as they were saved (out-of-range numbers are corrected)
+  const tab=$('cfgTabs').querySelector('.on').textContent,y=$('cfgBody').scrollTop;
+  renderCfg(C);cfgTab(tab);$('cfgBody').scrollTop=y;
+  // the message stands in the dialog: the toast lies behind it, and bots that play on would overwrite it
+  $('cfgOk').textContent=msg;clearTimeout(cfgOkT);cfgOkT=setTimeout(()=>$('cfgOk').textContent='',4000);
 };
 
 $('lobbyBtn').onclick=()=>{$('menuModal').hidden=true;renderLobbyRows();$('lobbyModal').hidden=false};

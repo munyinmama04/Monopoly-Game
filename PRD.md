@@ -240,7 +240,7 @@ Cara menang dipilih saat membuat permainan baru.
 - Ukuran peta 50% sampai 300% dengan penggeser di kiri papan. Ukuran awalnya 100%, dan menekan angka persen mengembalikannya ke 100%.
 - Tiga kecepatan (Santai, Normal, Cepat) dengan satu tekan di kanan papan. Kecepatan berlaku untuk langkah pion, dadu, dan jeda bot.
 - Tema gelap dan terang, suara, dan pilihan Ikuti Pion ada di tombol menu. Dua gaya papan ada di Pengaturan.
-- Pengaturan dibagi menjadi enam tab: Uang, Kota, Aturan, Kartu, Nama, dan Tampilan. Tombol Simpan menyimpan semua tab sekaligus.
+- Pengaturan dibagi menjadi enam tab: Uang, Kota, Aturan, Kartu, Nama, dan Tampilan. Tombol Simpan menyimpan semua tab sekaligus. Setelah itu Pengaturan tetap terbuka di tab yang sama, dan pemberitahuan "Pengaturan tersimpan" muncul selama 4 detik.
 - Di Pengaturan, harga kota diatur dengan dua angka: harga kota pertama dan kenaikannya. Nama 30 kota bisa diubah satu per satu, dan harga tiap kota tampil di atas namanya.
 - Sebelum permainan yang sedang berjalan dihapus oleh Mulai Baru, game bertanya dulu.
 - Simpan otomatis. Lemparan dadu tidak bisa diulang dengan menutup game.
@@ -257,7 +257,7 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 - Setiap petak sudut punya warna sendiri. Setiap ikon petak sudut dan petak khusus punya warna gradasi sendiri.
 - Bangunan memakai warna pemiliknya. Petak yang dimiliki juga menampilkan nomor pemainnya, supaya pemilik tidak hanya dikenali dari warna.
 - Jendela (Menu, Pengaturan, Permainan Baru, Aturan Main, Pemenang) berwarna hijau tua dengan bunga samar, supaya berbeda dari layar utama yang merah marun. Ukurannya sekitar 90% dari versi 1 Januari 2027. Tinggi Pengaturan dan Aturan Main paling besar 80% layar, dan Pengaturan lebih sempit dari jendela lain.
-- Permainan Baru, Pengaturan, dan Aturan Main punya tombol Kembali di kiri atas untuk kembali ke Menu. Tombol Esc dan klik di luar jendela bekerja sama seperti Kembali. Jika ada perubahan di Pengaturan yang belum disimpan, game bertanya dulu sebelum membuangnya.
+- Permainan Baru, Pengaturan, dan Aturan Main punya tombol Kembali di kiri atas untuk kembali ke Menu. Tombol Esc dan klik di luar jendela bekerja sama seperti Kembali. Tombol X di kanan atas ketiga jendela itu dan Menu langsung kembali ke papan. Jika ada perubahan di Pengaturan yang belum disimpan, game bertanya dulu sebelum membuangnya.
 - Saat sebuah jendela terbuka, tombol di belakangnya tidak bisa dipakai, termasuk dengan keyboard.
 - Motif bunga di latar dan jendela sangat samar (opacity sekitar 15%) dan lebih besar dari bunga lantai, supaya peta tetap menonjol.
 - Kartu pemain transparan dan tanpa motif, sehingga peta di belakangnya terlihat samar. Di tema terang, kartu pemain yang sedang giliran tidak transparan supaya tulisannya terbaca.
@@ -312,10 +312,11 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 | F32 | Nomor pemilik di petak, dan lima warna pemain digeser supaya lebih berbeda dari warna grup | Selesai |
 | F33 | Nama kartu menjadi Dana dan Peluang, dan tulisan petak lebih besar | Selesai |
 | F34 | Pengaturan dibagi menjadi enam tab | Selesai |
-| F35 | Satu jalan keluar di tiap jendela: Kembali. Tombol Batal, Tutup, dan Mengerti dihapus dari Pengaturan, Permainan Baru, dan Aturan Main | Selesai |
+| F35 | Tombol Batal, Tutup, dan Mengerti dihapus dari Pengaturan, Permainan Baru, dan Aturan Main | Selesai |
 | F36 | Kartu pemain yang sedang giliran lebih jelas di tema terang | Selesai |
 | F37 | Tombol di belakang jendela tidak bisa dipakai, dan semua isian Pengaturan punya nama untuk pembaca layar | Selesai |
 | F38 | Bilah target dan grup yang dimiliki tampil juga saat 5 sampai 8 pemain, di samping uang | Selesai |
+| F39 | Pengaturan tetap terbuka setelah disimpan, dengan pemberitahuan, dan tombol X untuk langsung kembali ke papan | Selesai |
 
 Diperbaiki juga saat pengerjaan: dalam mode Pemain 1 melawan bot, lelang yang dimulai manusia dulu menampilkan tombol tawar untuk bot. Sekarang bot menawar sendiri.
 
@@ -343,7 +344,7 @@ Diuji pada 1 dan 2 Januari 2027 di browser komputer. K1 sampai K5, K7, K11, K14,
 | K16 | Sewa, komisi lelang, uang awal, Keliling Kota, dan Bertahan Terakhir berjalan sesuai bagian 4 | Lulus |
 | K17 | Pengaturan yang tersimpan dari versi lama memakai angka bawaan baru, tetapi angka yang pernah diubah pemain tetap | Lulus |
 | K18 | Pada ukuran peta 125% sampai 300%, setiap petak bisa digeser ke tempat yang tidak tertutup. Pada 50% sampai 90%, panel tengah tidak menutupi petak | Lulus dalam simulasi layar, belum di tablet asli |
-| K19 | Permainan yang sedang berjalan dan perubahan Pengaturan tidak pernah hilang tanpa pertanyaan saat memakai Mulai Baru, Kembali, Esc, atau klik di luar jendela | Lulus |
+| K19 | Permainan yang sedang berjalan dan perubahan Pengaturan tidak pernah hilang tanpa pertanyaan saat memakai Mulai Baru, Kembali, X, Esc, atau klik di luar jendela | Lulus |
 
 ### Rincian uji
 
@@ -351,7 +352,7 @@ Uji pada 2 Januari 2027, dengan aturan F15 sampai F28:
 
 - 28.000 pertandingan antarbot, 2.000 untuk tiap jumlah pemain di tiap mode. Semuanya punya pemenang. Jumlah uang dan kuota bangunan diperiksa di setiap langkah, dan tidak pernah salah.
 - 47 pemeriksaan aturan baru dan 30 pemeriksaan aturan lama, satu per satu di browser.
-- Setelah F31 sampai F37: 27 pemeriksaan untuk perubahan itu, semua pemeriksaan aturan di atas, dan 6.000 pertandingan antarbot. Tidak ada yang gagal atau macet.
+- Setelah F31 sampai F37: 39 pemeriksaan untuk perubahan itu dan F39, semua pemeriksaan aturan di atas, dan 6.000 pertandingan antarbot. Tidak ada yang gagal atau macet.
 - Setiap petak dicoba oleh pemain di putaran pertama. Tidak ada yang berubah.
 - Tombol asli diklik secara acak di kedua mode. Permainan tidak macet.
 - Tata letak papan diperiksa pada 70 keadaan di tiap mode, dan jendela pada 62 keadaan, di layar 1366x650, 768x1024, 1024x768, dan 820x1180. Jendela diperiksa juga di layar 1847x1041.
