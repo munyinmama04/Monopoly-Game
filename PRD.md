@@ -231,8 +231,20 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 - Papan memenuhi layar, dan motif bunga merah hijau mengisi bagian tengahnya.
 - Pemain duduk di empat sudut layar, paling banyak dua orang per sudut. Sudut pemain yang sedang giliran menyala dengan warnanya.
 - Panel di tengah hanya menampilkan satu keputusan, alasannya, dan tombolnya.
-- Petak memakai nama lengkap. Petak sudut dan petak khusus memakai ikon. Bangunan memakai warna pemiliknya.
+- Petak memakai nama lengkap, tanpa kode. Nama yang terlalu panjang dipotong dengan tanda titik tiga.
+- Setiap petak sudut punya warna sendiri. Setiap ikon petak sudut dan petak khusus punya warna gradasi sendiri.
+- Bangunan memakai warna pemiliknya.
+- Jendela (Menu, Pengaturan, Permainan Baru, Aturan Main, Pemenang) memakai warna yang sama dengan latar layar utama: merah marun dengan bunga merah dan emas.
+- Motif bunga di latar, kartu pemain, dan jendela sangat samar (opacity sekitar 15%) dan lebih besar dari bunga lantai, supaya peta tetap menonjol. Di kartu pemain, motif memudar di belakang tulisan.
+- Motif merah hijau hanya dipakai di lantai peta. Panel tengah papan, Lelang, Tawaran, dan Uang kurang berwarna hijau tua polos.
+- Kartu pemain berurutan: nama, uang, kekayaan, bilah target, lalu grup yang dimiliki. Label Bot berada di samping nama. Label Penjara, Bebas, dan Bangkrut berada di samping uang.
+- Huruf, tombol, dan lebar semua jendela mengikuti ukuran layar. Di layar mendatar, Menu dan Aturan Main memakai dua kolom. Di tablet tegak, keduanya memakai satu kolom.
 - Menyentuh petak membuka sertifikatnya di tengah, termasuk tombol **Bangun**.
+- Lelang, tawaran, dan jual petak muncul di tengah papan tanpa menggelapkan layar. Sudut pemain yang harus menjawab menyala.
+- Saat uang kurang, petak yang bisa dijual tampil sebagai gambar petaknya beserta harganya.
+- Layar Permainan Baru menampilkan semua pilihan sebagai tombol.
+- Di semua layar, kartu yang mewakili petak memakai warna dan ikon petak itu di papan, dan nama pemain memakai warna pemainnya.
+- Layar pemenang berwarna sesuai pemenangnya, dengan grafik kekayaan dan tabel peringkat.
 - Huruf memakai Young Serif dan Alegreya Sans, yang tersimpan di dalam file game.
 
 ## 6. Pekerjaan
@@ -252,7 +264,7 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 | F11 | Sesuaikan panduan **Aturan** di dalam game | Selesai |
 | F12 | Putaran pertama tanpa aksi: pemain hanya melempar dadu dan berjalan sampai melewati START satu kali | Selesai |
 | F13 | Desain Tegel di layar utama dan menu | Selesai |
-| F14 | Rancang ulang isi layar lelang, tawar, jual petak, permainan baru, dan pemenang. Saat ini baru warna dan hurufnya yang disamakan | Belum |
+| F14 | Desain Tegel di layar lelang, tawar, jual petak, permainan baru, dan pemenang | Selesai |
 
 Diperbaiki juga saat pengerjaan: dalam mode Pemain 1 melawan bot, lelang yang dimulai manusia dulu menampilkan tombol tawar untuk bot. Sekarang bot menawar sendiri.
 
@@ -285,7 +297,7 @@ Diuji pada 1 Januari 2027 di browser komputer.
 - Setiap petak dicoba oleh pemain di putaran pertama, baik petak kosong maupun milik lawan. Tidak ada yang berubah.
 - 35 pemeriksaan aturan satu per satu, termasuk batas gaji 6.000 dan 5.999, tawar, jual petak, dan nama dengan tanda khusus.
 - Halaman dimuat ulang saat lelang, tawaran, dan penjualan petak. Lelang yang terputus kembali ke pilihan Beli, Lelang, atau Lewati.
-- Setelah desain Tegel dipasang, pemeriksaan aturan diulang dan lulus, ditambah 280 pertandingan antarbot. Tata letak diperiksa pada 70 keadaan di tiap ukuran layar: 1024x768, 768x1024, dan 1366x650 (ruang yang tersisa di browser laptop 1366x768).
+- Setelah desain Tegel dipasang, pemeriksaan aturan diulang dan lulus, ditambah 280 pertandingan antarbot. Tata letak diperiksa pada 70 keadaan di tiap ukuran layar: 1024x768, 768x1024, dan 1366x650 (ruang yang tersisa di browser laptop 1366x768). Layar lelang, tawar, jual petak, permainan baru, dan pemenang diperiksa pada 62 keadaan di ukuran yang sama, ditambah 1180x740.
 - Dengan kas bank bawaan, petak tidak pernah sampai diserahkan ke penagih dalam uji ini. Aturan itu hanya terpakai saat kas bank sangat kecil.
 
 Lama pertandingan antarbot dengan angka bawaan dan aturan F12 (60 pertandingan per baris dan mode):
