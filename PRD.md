@@ -36,14 +36,14 @@ Angka di bawah adalah nilai bawaan. Uang, persentase, kuota, sisi dadu, kartu ua
 
 ### Istilah
 
-- **Nilai aset petak:** harga petak ditambah biaya semua bangunan di atasnya. Contoh: Menteng seharga 150 dengan Rumah (1,2 x 150 = 180) bernilai 330.
+- **Nilai aset petak:** harga petak ditambah biaya semua bangunan di atasnya. Contoh: Kupang seharga 150 dengan Rumah (1,2 x 150 = 180) bernilai 330.
 - **Kekayaan:** uang ditambah nilai aset semua petak yang dimiliki.
 - **Penagih:** pihak yang harus dibayar, yaitu pemain lain atau bank.
 
 ### Persiapan
 
-- Urutan main diundi dengan dadu, dari hasil tertinggi ke terendah. Tidak ada peran pemain.
-- Pemain pertama mulai dengan uang 1.500. Tiap urutan berikutnya mendapat tambahan 50: 1.550, 1.600, dan seterusnya. Tambahan ini mengimbangi keuntungan jalan lebih dulu.
+- Pemain 1 selalu jalan pertama, lalu Pemain 2, dan seterusnya. Para pemain menentukan sendiri siapa yang menjadi Pemain 1 dengan mengisi nama di Permainan Baru. Tidak ada peran pemain.
+- Semua pemain mulai dengan uang yang sama: 1.500.
 - Kas awal bank adalah 5.000 per pemain. Kas ini bisa habis, tetapi tidak bisa minus.
 
 ### Gaji START
@@ -58,24 +58,35 @@ Angka di bawah adalah nilai bawaan. Uang, persentase, kuota, sisi dadu, kartu ua
 
 | Jenis petak | Jumlah |
 |---|---|
-| Tanah, terbagi dalam 12 grup | 30 |
+| Kota (tanah), terbagi dalam 12 grup | 30 |
 | Utilitas | 2 |
 | Transport | 2 |
-| Dana Umum | 3 |
-| Kesempatan | 3 |
+| Dana | 3 |
+| Peluang | 3 |
 | Pajak | 2 |
 | Sudut: START, Mengunjungi Penjara, Kasino, Masuk Penjara, Kursus, Keliling Kota | 6 |
 
-Harga tiap petak tanah:
+Tiap petak kota memakai nama ibu kota provinsi. Urutannya dari biaya hidup termurah sampai termahal. Kota pertama berharga 150, dan tiap kota berikutnya lebih mahal 30. Grup hanya memakai huruf, dari A sampai L.
 
-| Grup | Petak | Harga | Grup | Petak | Harga |
-|---|---|---|---|---|---|
-| A Menteng | 2 | 150 | G PIK | 2 | 600 |
-| B Kemang | 3 | 225 | H Sudirman | 3 | 675 |
-| C Dago | 2 | 300 | I Thamrin | 2 | 750 |
-| D Braga | 3 | 375 | J Kuningan | 3 | 825 |
-| E Canggu | 2 | 450 | K Malioboro | 2 | 900 |
-| F Ubud | 3 | 525 | L Darmo | 3 | 975 |
+| Grup | Kota dan harganya |
+|---|---|
+| A | Kupang 150, Mamuju 180 |
+| B | Palembang 210, Gorontalo 240, Mataram 270 |
+| C | Semarang 300, Palu 330 |
+| D | Surabaya 360, Medan 390, Kendari 420 |
+| E | Banda Aceh 450, Makassar 480 |
+| F | Bengkulu 510, Manado 540, Jambi 570 |
+| G | Padang 600, Pontianak 630 |
+| H | Banjarbaru 660, Bandung 690, Pekanbaru 720 |
+| I | Ambon 750, Serang 780 |
+| J | Sofifi 810, Yogyakarta 840, Manokwari 870 |
+| K | Denpasar 900, Jayapura 930 |
+| L | Merauke 960, Samarinda 990, Jakarta 1.020 |
+
+Urutan biaya hidup memakai angka Kebutuhan Hidup Layak (KHL) 2025 dari Kementerian Ketenagakerjaan. Angka itu dihitung per provinsi, bukan per kota. Papan hanya punya 30 petak kota, jadi 8 dari 38 ibu kota tidak dipakai:
+
+- Bandar Lampung, Palangka Raya, Pangkalpinang, Tanjung Selor, dan Tanjungpinang, karena namanya tidak muat utuh di petak.
+- Sorong, Nabire, dan Wamena, karena KHL-nya sama persis dengan kota Papua lain yang sudah dipakai.
 
 Harga utilitas: PLTS Surya 280 dan PLTU Bara 370. Harga transport: Stasiun 310 dan Tol Lingkar 400.
 
@@ -125,7 +136,7 @@ Aturan ini berlaku untuk tanah, utilitas, dan transport.
 
 ### Besar sewa
 
-- **Tanah:** 50% dari nilai aset petak. Jika pemilik menguasai seluruh grup, sewanya 2 kali lipat di semua tingkat bangunan. Contoh: Menteng dengan Rumah bernilai 330, jadi sewanya 165, atau 330 jika grupnya lengkap.
+- **Tanah:** 50% dari nilai aset petak. Jika pemilik menguasai seluruh grup, sewanya 2 kali lipat di semua tingkat bangunan. Contoh: Kupang dengan Rumah bernilai 330, jadi sewanya 165, atau 330 jika grupnya lengkap.
 - **Transport:** 80 jika pemiliknya punya 1, atau 220 jika punya 2.
 - **Utilitas:** 70 jika pemiliknya punya 1, atau 200 jika punya 2.
 - Di mode Bertahan Terakhir, semua sewa naik setelah putaran 10 (lihat bagian Menang).
@@ -140,7 +151,7 @@ Aturan ini berlaku untuk tanah, utilitas, dan transport.
 | 4 | Hotel | 1,4 x harga tanah | 1 balok |
 | 5 | Resort | 1,65 x harga tanah | 1 mahkota, dan 3 balok kembali |
 
-- Kuota dipakai bersama oleh semua pemain: 12 balok dan 4 mahkota.
+- Kuota dipakai bersama oleh semua pemain: 24 balok dan 8 mahkota. Jumlah ini cukup untuk 8 petak bertingkat Hotel.
 - Pemain harus memiliki seluruh grup, dan petak yang dinaikkan harus yang tingkatnya paling rendah di grup itu.
 - **Bangun +2** menaikkan satu petak dua tingkat sekaligus, paling tinggi sampai Hotel. Selisih tingkat dalam grup boleh menjadi 2. Ini disengaja supaya balok cepat habis dan permainan cepat selesai.
 - Pemain yang berhenti di petaknya sendiri boleh membangun di sana. Setelah itu gilirannya selesai, kecuali angka dadunya kembar.
@@ -166,8 +177,8 @@ Pemain bangkrut jika semua petaknya sudah habis dan uangnya masih kurang. Sisa u
 
 Kartu dikocok, diambil satu per satu, lalu dikocok ulang setelah habis.
 
-- **Dana Umum (19 kartu):** terima atau bayar 50, 75, 100, 150, 200, 250, 300, 400, dan 500, serta 1 kartu Bebas Penjara.
-- **Kesempatan (22 kartu):**
+- **Dana (19 kartu):** terima atau bayar 50, 75, 100, 150, 200, 250, 300, 400, dan 500, serta 1 kartu Bebas Penjara.
+- **Peluang (22 kartu):**
   - terima 100, 150, 200, atau 300;
   - bayar 50, 100, 150, 200, atau 300;
   - maju 2, 4, 6, atau 9 petak;
@@ -226,7 +237,12 @@ Cara menang dipilih saat membuat permainan baru.
 ## 5. Fitur pendukung
 
 - Pengaturan nama pemain, angka aturan, dan nama petak.
-- Dua gaya papan, tema gelap dan terang, suara, zoom, dan tiga kecepatan. Semuanya ada di tombol menu.
+- Ukuran peta 50% sampai 300% dengan penggeser di kiri papan. Ukuran awalnya 100%, dan menekan angka persen mengembalikannya ke 100%.
+- Tiga kecepatan (Santai, Normal, Cepat) dengan satu tekan di kanan papan. Kecepatan berlaku untuk langkah pion, dadu, dan jeda bot.
+- Tema gelap dan terang, suara, dan pilihan Ikuti Pion ada di tombol menu. Dua gaya papan ada di Pengaturan.
+- Pengaturan dibagi menjadi enam tab: Uang, Kota, Aturan, Kartu, Nama, dan Tampilan. Tombol Simpan menyimpan semua tab sekaligus.
+- Di Pengaturan, harga kota diatur dengan dua angka: harga kota pertama dan kenaikannya. Nama 30 kota bisa diubah satu per satu, dan harga tiap kota tampil di atas namanya.
+- Sebelum permainan yang sedang berjalan dihapus oleh Mulai Baru, game bertanya dulu.
 - Simpan otomatis. Lemparan dadu tidak bisa diulang dengan menutup game.
 - Riwayat kejadian, serta grafik dan statistik di akhir permainan.
 
@@ -239,12 +255,16 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 - Panel di tengah hanya menampilkan satu keputusan, alasannya, dan tombolnya.
 - Petak memakai nama lengkap, tanpa kode. Nama yang terlalu panjang dipotong dengan tanda titik tiga.
 - Setiap petak sudut punya warna sendiri. Setiap ikon petak sudut dan petak khusus punya warna gradasi sendiri.
-- Bangunan memakai warna pemiliknya.
-- Jendela (Menu, Pengaturan, Permainan Baru, Aturan Main, Pemenang) memakai warna yang sama dengan latar layar utama: merah marun dengan bunga merah dan emas.
-- Motif bunga di latar, kartu pemain, dan jendela sangat samar (opacity sekitar 15%) dan lebih besar dari bunga lantai, supaya peta tetap menonjol. Di kartu pemain, motif memudar di belakang tulisan.
+- Bangunan memakai warna pemiliknya. Petak yang dimiliki juga menampilkan nomor pemainnya, supaya pemilik tidak hanya dikenali dari warna.
+- Jendela (Menu, Pengaturan, Permainan Baru, Aturan Main, Pemenang) berwarna hijau tua dengan bunga samar, supaya berbeda dari layar utama yang merah marun. Ukurannya sekitar 90% dari versi 1 Januari 2027. Tinggi Pengaturan dan Aturan Main paling besar 80% layar, dan Pengaturan lebih sempit dari jendela lain.
+- Permainan Baru, Pengaturan, dan Aturan Main punya tombol Kembali di kiri atas untuk kembali ke Menu. Tombol Esc dan klik di luar jendela bekerja sama seperti Kembali. Jika ada perubahan di Pengaturan yang belum disimpan, game bertanya dulu sebelum membuangnya.
+- Saat sebuah jendela terbuka, tombol di belakangnya tidak bisa dipakai, termasuk dengan keyboard.
+- Motif bunga di latar dan jendela sangat samar (opacity sekitar 15%) dan lebih besar dari bunga lantai, supaya peta tetap menonjol.
+- Kartu pemain transparan dan tanpa motif, sehingga peta di belakangnya terlihat samar. Di tema terang, kartu pemain yang sedang giliran tidak transparan supaya tulisannya terbaca.
+- Saat peta diperbesar, semua petak bisa digeser sampai keluar dari bawah kartu pemain. Panel tengah mengecil, dan peta mengikuti pion ke tempat yang tidak tertutup.
 - Di mode Bertahan Terakhir, tempat angka target menampilkan batas putaran gaji, lalu kenaikan sewa yang sedang berlaku.
 - Motif merah hijau hanya dipakai di lantai peta. Panel tengah papan, Lelang, Tawaran, dan Uang kurang berwarna hijau tua polos.
-- Kartu pemain berurutan: nama, uang, kekayaan, bilah target, lalu grup yang dimiliki. Di mode Bertahan Terakhir, bilah itu membandingkan kekayaan pemain dengan pemain terkaya. Label Bot berada di samping nama. Label Penjara, Bebas, dan Bangkrut berada di samping uang.
+- Kartu pemain berurutan: nama, uang, kekayaan, bilah target, lalu grup yang dimiliki. Di mode Bertahan Terakhir, bilah itu membandingkan kekayaan pemain dengan pemain terkaya. Label Bot berada di samping nama. Label Penjara, Bebas, dan Bangkrut berada di samping uang. Jika satu sudut diisi dua pemain (5 sampai 8 pemain), bilah dan grup pindah ke samping uang, dan label itu pindah ke samping nama. Di tablet tegak, bilah dan grup tetap di bawah uang karena kartunya sempit tetapi tinggi. Di tablet mendatar, label Bot disembunyikan selama label lain tampil.
 - Huruf, tombol, dan lebar semua jendela mengikuti ukuran layar. Di layar mendatar, Menu dan Aturan Main memakai dua kolom. Di tablet tegak, keduanya memakai satu kolom.
 - Menyentuh petak membuka sertifikatnya di tengah, termasuk tombol **Bangun**.
 - Lelang, tawaran, dan jual petak muncul di tengah papan tanpa menggelapkan layar. Sudut pemain yang harus menjawab menyala.
@@ -273,19 +293,35 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 | F13 | Desain Tegel di layar utama dan menu | Selesai |
 | F14 | Desain Tegel di layar lelang, tawar, jual petak, permainan baru, dan pemenang | Selesai |
 | F15 | Sewa tanah 50%, dan 2 kali lipat untuk grup lengkap di semua tingkat bangunan | Selesai |
-| F16 | Kuota bangunan menjadi 12 balok dan 4 mahkota | Selesai |
+| F16 | Kuota bangunan menjadi 12 balok dan 4 mahkota | Diganti oleh F24 |
 | F17 | Keliling Kota tidak memberi gaji START | Selesai |
 | F18 | Lelang mulai dari 80% harga, dengan komisi 25% untuk pemain yang memulainya | Selesai |
-| F19 | Tambahan uang awal 50 untuk tiap urutan main | Selesai |
+| F19 | Tambahan uang awal 50 untuk tiap urutan main | Dihapus oleh F25 |
 | F20 | Kas bank 5.000 per pemain | Selesai |
 | F21 | Bertahan Terakhir tanpa target: gaji berhenti dan sewa naik setelah putaran 10 | Selesai |
 | F22 | Ajari bot aturan F15 sampai F21 | Selesai |
+| F23 | Petak kota memakai ibu kota provinsi dengan harga naik 30 per petak, grup memakai huruf, dan Pengaturan disesuaikan | Selesai |
+| F24 | Kuota bangunan menjadi 24 balok dan 8 mahkota | Selesai |
+| F25 | Uang awal semua pemain sama | Selesai |
+| F26 | Penggeser ukuran peta 50% sampai 300% dan tombol kecepatan di layar utama | Selesai |
+| F27 | Kartu pemain transparan tanpa motif, dan semua petak bisa digeser keluar dari bawah kartu | Selesai |
+| F28 | Jendela berwarna hijau dan lebih kecil | Selesai |
+| F29 | Tombol Kembali ke Menu, dan jendela Pengaturan yang lebih kecil | Selesai |
+| F30 | Giliran selalu mulai dari Pemain 1, tanpa undian | Selesai |
+| F31 | Pertanyaan sebelum permainan dihapus, dan sebelum perubahan Pengaturan dibuang | Selesai |
+| F32 | Nomor pemilik di petak, dan lima warna pemain digeser supaya lebih berbeda dari warna grup | Selesai |
+| F33 | Nama kartu menjadi Dana dan Peluang, dan tulisan petak lebih besar | Selesai |
+| F34 | Pengaturan dibagi menjadi enam tab | Selesai |
+| F35 | Satu jalan keluar di tiap jendela: Kembali. Tombol Batal, Tutup, dan Mengerti dihapus dari Pengaturan, Permainan Baru, dan Aturan Main | Selesai |
+| F36 | Kartu pemain yang sedang giliran lebih jelas di tema terang | Selesai |
+| F37 | Tombol di belakang jendela tidak bisa dipakai, dan semua isian Pengaturan punya nama untuk pembaca layar | Selesai |
+| F38 | Bilah target dan grup yang dimiliki tampil juga saat 5 sampai 8 pemain, di samping uang | Selesai |
 
 Diperbaiki juga saat pengerjaan: dalam mode Pemain 1 melawan bot, lelang yang dimulai manusia dulu menampilkan tombol tawar untuk bot. Sekarang bot menawar sendiri.
 
 ## 7. Kriteria selesai
 
-Diuji pada 1 dan 2 Januari 2027 di browser komputer. K1 sampai K5, K7, K11, K14, dan K15 diuji ulang setelah F15 sampai F22. K6, K8, dan K9 juga diuji ulang, tetapi dengan pemeriksaan yang memakai sewa 20% dan uang awal yang sama.
+Diuji pada 1 dan 2 Januari 2027 di browser komputer. K1 sampai K5, K7, K11, K14, dan K15 diuji ulang setelah F15 sampai F28. K6, K8, dan K9 juga diuji ulang, tetapi dengan pemeriksaan yang memakai sewa 20%.
 
 | ID | Kriteria | Hasil |
 |---|---|---|
@@ -306,16 +342,21 @@ Diuji pada 1 dan 2 Januari 2027 di browser komputer. K1 sampai K5, K7, K11, K14,
 | K15 | Dengan 2 sampai 8 pemain, tidak ada tulisan atau tombol yang menutupi petak, terpotong, atau keluar layar | Lulus dalam simulasi layar, belum di tablet asli |
 | K16 | Sewa, komisi lelang, uang awal, Keliling Kota, dan Bertahan Terakhir berjalan sesuai bagian 4 | Lulus |
 | K17 | Pengaturan yang tersimpan dari versi lama memakai angka bawaan baru, tetapi angka yang pernah diubah pemain tetap | Lulus |
+| K18 | Pada ukuran peta 125% sampai 300%, setiap petak bisa digeser ke tempat yang tidak tertutup. Pada 50% sampai 90%, panel tengah tidak menutupi petak | Lulus dalam simulasi layar, belum di tablet asli |
+| K19 | Permainan yang sedang berjalan dan perubahan Pengaturan tidak pernah hilang tanpa pertanyaan saat memakai Mulai Baru, Kembali, Esc, atau klik di luar jendela | Lulus |
 
 ### Rincian uji
 
-Uji pada 2 Januari 2027, dengan aturan F15 sampai F22:
+Uji pada 2 Januari 2027, dengan aturan F15 sampai F28:
 
 - 28.000 pertandingan antarbot, 2.000 untuk tiap jumlah pemain di tiap mode. Semuanya punya pemenang. Jumlah uang dan kuota bangunan diperiksa di setiap langkah, dan tidak pernah salah.
-- 32 pemeriksaan aturan baru dan 30 pemeriksaan aturan lama, satu per satu di browser.
+- 47 pemeriksaan aturan baru dan 30 pemeriksaan aturan lama, satu per satu di browser.
+- Setelah F31 sampai F37: 27 pemeriksaan untuk perubahan itu, semua pemeriksaan aturan di atas, dan 6.000 pertandingan antarbot. Tidak ada yang gagal atau macet.
 - Setiap petak dicoba oleh pemain di putaran pertama. Tidak ada yang berubah.
 - Tombol asli diklik secara acak di kedua mode. Permainan tidak macet.
-- Tata letak papan diperiksa pada 70 keadaan di tiap mode, dan jendela pada 62 keadaan, di layar 1366x650, 768x1024, dan 1024x768.
+- Tata letak papan diperiksa pada 70 keadaan di tiap mode, dan jendela pada 62 keadaan, di layar 1366x650, 768x1024, 1024x768, dan 820x1180. Jendela diperiksa juga di layar 1847x1041.
+- Ukuran peta diperiksa pada 264 keadaan di layar 1366x650, 1024x768, 768x1024, dan 1847x1043.
+- Kenaikan harga 25, 30, dan 50 dibandingkan lewat simulasi. Kenaikan 50 membuat bangunan yang berdiri jauh lebih sedikit, sedangkan 25 dan 30 hampir sama.
 - Petak tidak pernah sampai diserahkan ke penagih dalam uji ini. Aturan itu hanya terpakai saat kas bank sangat kecil.
 
 Uji pada 1 Januari 2027, dengan aturan lama: 3.300 pertandingan antarbot, game tanpa internet, dan halaman yang dimuat ulang saat lelang, tawaran, dan penjualan petak.
@@ -324,13 +365,13 @@ Lama pertandingan antarbot dengan angka bawaan. "90%" berarti 9 dari 10 pertandi
 
 | Pemain | Target Kekayaan: nilai tengah / 90% / terlama | Bertahan Terakhir: nilai tengah / 90% / terlama |
 |---|---|---|
-| 2 | 16 / 20 / 28 putaran | 21 / 29 / 54 putaran |
-| 3 | 18 / 21 / 30 putaran | 23 / 30 / 44 putaran |
-| 4 | 20 / 24 / 31 putaran | 24 / 31 / 50 putaran |
-| 5 | 21 / 26 / 32 putaran | 25 / 32 / 51 putaran |
-| 6 | 22 / 27 / 34 putaran | 26 / 34 / 49 putaran |
-| 7 | 23 / 29 / 38 putaran | 27 / 35 / 52 putaran |
-| 8 | 23 / 30 / 60 putaran | 28 / 36 / 57 putaran |
+| 2 | 16 / 20 / 40 putaran | 21 / 30 / 70 putaran |
+| 3 | 18 / 22 / 29 putaran | 23 / 30 / 45 putaran |
+| 4 | 20 / 24 / 32 putaran | 24 / 30 / 46 putaran |
+| 5 | 21 / 26 / 38 putaran | 25 / 32 / 49 putaran |
+| 6 | 22 / 27 / 34 putaran | 26 / 33 / 47 putaran |
+| 7 | 23 / 29 / 39 putaran | 27 / 34 / 60 putaran |
+| 8 | 24 / 30 / 62 putaran | 27 / 36 / 55 putaran |
 
 Angka ini berasal dari bot. Lamanya dalam menit dan keseruannya bagi pemain manusia belum diuji.
 
@@ -339,9 +380,11 @@ Angka ini berasal dari bot. Lamanya dalam menit dan keseruannya bagi pemain manu
 | Topik | Keputusan |
 |---|---|
 | Kas bank | 5.000 per pemain, dan bisa habis |
-| Uang awal | 1.500, ditambah 50 untuk tiap urutan main berikutnya |
+| Uang awal | 1.500, sama untuk semua pemain |
+| Petak kota | Ibu kota provinsi, dari biaya hidup termurah sampai Jakarta. Grup memakai huruf |
+| Harga kota | Mulai 150. Haamid menyebut kenaikan 30, dengan 25 dan 50 sebagai pilihan lain |
 | Sewa tanah | 50% nilai aset, dan 2 kali lipat untuk grup lengkap di semua tingkat |
-| Kuota bangunan | 12 balok dan 4 mahkota |
+| Kuota bangunan | Lebih banyak dari 12 balok, tetapi tetap bisa habis |
 | Syarat gaji START | Kas cukup untuk gaji semua pemain yang belum bangkrut |
 | Bank tidak mampu membeli petak | Petak diserahkan ke penagih |
 | Nilai tawaran | Tepat 2 kali nilai aset petak |
@@ -350,7 +393,7 @@ Angka ini berasal dari bot. Lamanya dalam menit dan keseruannya bagi pemain manu
 | Jual bangunan bebas | Dihapus |
 | Pemain yang memulai lelang | Tidak ikut menawar, tetapi mendapat komisi 25% |
 | Tawaran awal lelang | 80% harga |
-| Harga, biaya bangunan, dan kartu | Memakai yang sudah ada |
+| Harga utilitas dan transport, biaya bangunan, dan kartu | Memakai yang sudah ada |
 | Bangun +2 | Boleh melewati bangun merata |
 | Bertahan Terakhir | Tanpa target. Gaji berhenti dan sewa naik setelah putaran 10 |
 | Keliling Kota | Tanpa gaji START |
@@ -360,7 +403,7 @@ Angka ini berasal dari bot. Lamanya dalam menit dan keseruannya bagi pemain manu
 
 ## 9. Asumsi yang dipakai
 
-Haamid menyetujui pengerjaan dengan asumsi A1 sampai A5. A6 sampai A8 ditambahkan pada 2 Januari 2027 dan belum dikonfirmasi Haamid. Semuanya sudah dipakai di game dan masih bisa diubah.
+Haamid menyetujui pengerjaan dengan asumsi A1 sampai A5. A6 sampai A11 ditambahkan pada 2 Januari 2027 dan belum dikonfirmasi Haamid. Semuanya sudah dipakai di game dan masih bisa diubah.
 
 | ID | Asumsi |
 |---|---|
@@ -372,3 +415,6 @@ Haamid menyetujui pengerjaan dengan asumsi A1 sampai A5. A6 sampai A8 ditambahka
 | A6 | Permainan yang tersimpan dari versi sebelum 2 Januari 2027 bisa dilanjutkan dengan aturan baru, tetapi uang, kas bank, dan kuota bangunannya tetap seperti saat disimpan |
 | A7 | Komisi lelang diambil dari uang yang dibayar pemenang, jadi bank menerima 75% |
 | A8 | Jika permainan yang sudah lewat putaran 10 diubah menjadi Bertahan Terakhir, gaji langsung berhenti dan sewa langsung naik sesuai putarannya |
+| A9 | Kenaikan harga kota adalah 30, dan kuota bangunan adalah 24 balok dan 8 mahkota |
+| A10 | Biaya hidup sebuah kota diwakili oleh KHL provinsinya |
+| A11 | Ibu kota Kalimantan Selatan adalah Banjarbaru |

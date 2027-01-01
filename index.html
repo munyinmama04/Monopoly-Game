@@ -14,12 +14,13 @@
   --panel-solid:#123f42;--paper:#24686a;--fg:#f3e9d6;--muted:#bfe0d9;--line:rgba(243,233,214,.2);
   --accent:#e9ab2e;--accent-fg:#2a1a17;--danger:#ffa08a;--ok:#b6d98c;
   --bone:#f3e9d6;--ink:#2a1a17;
+  --dlg:#1c4a33;--dlg-in:#123524;--dlg-muted:#d3e4cf;
   --display:'Young Serif',Georgia,serif;--text:'Alegreya Sans','Segoe UI',system-ui,sans-serif;
   --vh:100vh;
   /* the board fills the screen; --u is one design pixel, so all text scales with the board */
   --bw:min(100vw,var(--vh)*1.1319);--u:calc(var(--bw)/869);
   /* one design pixel of the dialogs, so they fill a small and a large screen alike */
-  --k:min(100vw/960,var(--vh)/650);
+  --k:min(100vw/1076,var(--vh)/729);
   --mx:calc((100vw - var(--bw))/2);--my:calc((var(--vh) - var(--bw)/1.1319)/2);
 }
 @supports (height:100dvh){:root{--vh:100dvh}}
@@ -27,11 +28,11 @@
   --bg:#d9bf9a;--corner:#f0e2c6;--on-bg:#2a1a17;--on-bg-muted:#4a3628;
   --panel-solid:#f3e9d6;--paper:#e2d2b1;--fg:#2a1a17;--muted:#4f4235;--line:rgba(42,26,23,.2);
   --danger:#8a2010;--ok:#3d6b1f;
+  --dlg:#cfdcbd;--dlg-in:#eef3e0;--dlg-muted:#3c4a34;
 }
 *{font-variant-numeric:lining-nums!important;box-sizing:border-box;scrollbar-color:var(--muted) transparent}
 html,body{margin:0;height:100%}
 body,.modal,.win-head,#cardPop{background-size:calc(240*var(--u)) auto!important}
-.corner,.pl.on{background-size:auto,calc(240*var(--u)) auto!important}
 body{background:var(--motif) var(--bg);color:var(--fg);font:500 16px/1.35 var(--text);overflow:hidden}
 
 button,select,input{
@@ -50,7 +51,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 /* board */
 #board-scroll{position:fixed;inset:0;overflow:hidden;display:grid}
-#board-scroll.zoomed{overflow:auto;cursor:grab}
+#board-scroll.zoomed{display:block;overflow:auto;cursor:grab;scrollbar-width:none;
+  padding:calc(var(--my) + 200*var(--u)) calc(var(--mx) + 90*var(--u))} /* room to pull every tile out from under the cards */
 #board-scroll.dragging{cursor:grabbing;user-select:none}
 #board{display:block;margin:auto;height:auto;width:calc(var(--bw)*var(--z,1))} /* --z is set by setZoom() */
 #board text,.pic text{pointer-events:none;text-anchor:middle;font:700 13px var(--text)}
@@ -64,12 +66,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @keyframes floatUp{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-34px)}}
 
 /* inlay in the middle of the floor: one question, its reason, its choices */
+#center,.ask:not(.debt) .modal{--u:calc(var(--bw)/869*var(--cz,1))} /* set by setZoom(): the panel shrinks with a small board, and makes room on an enlarged one */
 #center{
   position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
   width:calc(336*var(--u));height:calc(318*var(--u));z-index:5;pointer-events:none;
   font-size:calc(17*var(--u));text-align:center;
 }
-#board-scroll.zoomed~#center{background:var(--panel-solid);border-radius:12px;box-shadow:0 0 0 calc(14*var(--u)) var(--panel-solid),0 0 0 calc(17*var(--u)) var(--bone)}
+#board-scroll:is(.zoomed,.small)~#center{background:var(--panel-solid);border-radius:12px;box-shadow:0 0 0 calc(14*var(--u)) var(--panel-solid),0 0 0 calc(17*var(--u)) var(--bone)}
+#board-scroll.small~#center #feed{display:none}
 #play,#info{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(9*var(--u));pointer-events:none}
 #play[hidden],#info[hidden]{display:none}
 #center button{pointer-events:auto;font-size:calc(20*var(--u));min-height:max(44px,calc(50*var(--u)));padding:4px 10px}
@@ -110,7 +114,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 /* players sit at the four corners of the screen, in the space the hexagon leaves free */
 .corner{
-  position:fixed;z-index:4;display:flex;flex-direction:column;--side:90deg;background:linear-gradient(var(--side),var(--corner) 45%,transparent),var(--motif) var(--corner);color:var(--on-bg);pointer-events:none;
+  position:fixed;z-index:4;display:flex;flex-direction:column;background:color-mix(in srgb,var(--corner) 74%,transparent);color:var(--on-bg);text-shadow:0 0 5px var(--corner),0 0 2px var(--corner);pointer-events:none;
   --w:calc(var(--mx) + 212*var(--u));--h:calc(var(--my) + 196*var(--u));--cut:calc(113*var(--u));
   width:var(--w);height:var(--h);
 }
@@ -118,9 +122,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .c1{right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%,var(--cut) 100%)}
 .c2{right:0;bottom:0;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%)}
 .c3{left:0;bottom:0;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% 100%,0 100%)}
-.c1,.c2{text-align:right;--side:-90deg}
+.c1,.c2{text-align:right}
 .pl{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(8*var(--u));padding:calc(6*var(--u)) calc(22*var(--u));transition:background .25s}
-.pl.on{background:linear-gradient(var(--side),var(--c) 45%,transparent),var(--motif-dark) var(--c);color:#fff;--ok:#fff;--danger:#fff}
+.pl.on{background:color-mix(in srgb,var(--c) 84%,transparent);color:#fff;text-shadow:0 0 5px rgba(0,0,0,.55);--ok:#fff;--danger:#fff}
+:root[data-theme="light"] .pl.on{background:var(--c)} /* white text needs the full colour on a light card */
 .pl.out{opacity:.55}
 .c1 .pl,.c2 .pl{align-items:flex-end}
 /* text must stay clear of the slanted edge */
@@ -133,6 +138,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .c1 .money,.c2 .money{direction:rtl}
 .money>*{direction:ltr}
 .tags{display:flex;flex-direction:column;gap:calc(4*var(--u))}
+.tok,.badge{text-shadow:none}
 .tok{
   width:1.35em;height:1.35em;border-radius:50%;background:var(--c);color:#fff;border:2px solid var(--bone);
   font:700 calc(13*var(--u)) var(--text);display:grid;place-items:center;flex:none;
@@ -157,9 +163,32 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .two .nm{font-size:calc(17*var(--u))}
 .two .cash{font-size:calc(27*var(--u))}
 .two .wealth{font-size:calc(14*var(--u))}
-.two .tags{gap:1px}
 .two .badge{line-height:1.15}
-.two .lvl{display:none}
+.two .prog{width:100%}
+.two .own{flex-wrap:wrap;gap:calc(2*var(--u)) calc(3*var(--u));min-height:0}
+.c1.two .own,.c2.two .own{flex-direction:row-reverse}
+/* --cutx: what the slanted edge takes from this player's half of the corner */
+.hd,.sum{display:flex;align-items:center;gap:calc(8*var(--u));max-width:calc(100% - var(--cutx))}
+.pl{--cutx:calc(38*var(--u))}
+.c0 .pl+.pl,.c1 .pl+.pl,.c2 .pl:first-child,.c3 .pl:first-child{--cutx:calc(92*var(--u))}
+.hd{max-width:calc(100% - 50*var(--u))}
+.c2 .hd,.c3 .hd{max-width:calc(100% - min(var(--cutx),72*var(--u)))}
+.two .pl .hd .nm{min-width:0;max-width:100%}
+.hd .tags{flex:none;flex-direction:row}
+.sum{width:100%}
+.sum .money{flex:none}
+.sum .lvl{flex:0 1 calc(133*var(--u));min-width:0;gap:calc(4*var(--u))}
+.c1 .hd,.c2 .hd,.c1 .sum,.c2 .sum{flex-direction:row-reverse}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){ /* a flat tablet leaves little room beside the board: smaller icons, four to a row */
+  .corner:not(.two) .cash{font-size:calc(37*var(--u))}
+  .two .own{gap:1px 0}
+  .two .own i{width:calc(12*var(--u));height:calc(13.7*var(--u))}
+  .hd .tags{flex-direction:column;gap:1px}
+  .hd .badge{font-size:calc(11*var(--u));line-height:1.1}
+  .hd:has(.tags) .nm .badge{display:none} /* Penjara and Bebas matter more than Bot */
+  .sum{gap:calc(4*var(--u))}
+  .hd{gap:calc(4*var(--u));max-width:calc(100% - var(--cutx) + 6*var(--u))!important}
+}
 
 .stat{position:fixed;z-index:4;font-size:calc(17*var(--u));font-weight:700;color:var(--on-bg-muted);line-height:1.15;pointer-events:none}
 .stat b{display:block;font:400 calc(26*var(--u))/1.1 var(--display);color:var(--on-bg)}
@@ -167,17 +196,28 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #stBank,#stTarget{right:calc(22*var(--u));text-align:right}
 #stRound,#stBank{top:calc(50% - 158*var(--u))}
 #stTarget{top:calc(50% + 104*var(--u))}
+#board-scroll.zoomed~.stat{background:color-mix(in srgb,var(--corner) 80%,transparent);border-radius:9px;box-shadow:0 0 0 calc(6*var(--u)) color-mix(in srgb,var(--corner) 80%,transparent)}
+.side{position:fixed;z-index:5;top:calc(50% - 96*var(--u));width:44px;display:grid;gap:calc(4*var(--u));background:color-mix(in srgb,var(--corner) 80%,transparent);border-radius:9px}
+#zoomBox{left:calc(22*var(--u))}
+#spdBox{right:calc(22*var(--u))}
+.side button{width:44px;min-height:44px;padding:0;background:none;color:var(--on-bg);font-size:14px;display:grid;place-items:center}
+.side button.on{background:var(--accent);color:var(--accent-fg)}
+#zoomR{writing-mode:vertical-lr;direction:rtl;width:44px;height:calc(186*var(--u) - 54px);min-height:96px;margin:6px 0 0;padding:0;border:0;background:none;accent-color:var(--accent);cursor:pointer;touch-action:none}
 #menuBtn{position:fixed;z-index:6;top:calc(50% + 104*var(--u));width:48px;height:48px;padding:0;background:var(--corner);color:var(--on-bg);display:grid;place-items:center}
-@media (max-aspect-ratio:1/1){:root{--k:min(100vw/790,var(--vh)/1060)}}
+@media (max-aspect-ratio:1/1){:root{--k:min(100vw/886,var(--vh)/1188)}}
 @media (max-aspect-ratio:1/1){ /* upright tablet: the free space is above and below the board */
   .corner{--u:calc(100vw/700);--w:50vw;--h:max(var(--my),17.3vw);--cut:0px}
   .two{flex-direction:row}
   .two .pl{padding-inline:calc(14*var(--u))}
   .two .pl+.pl{border-top:0;border-left:2px solid var(--bg)}
   .corner .pl:nth-child(n) .nm{max-width:100%}
+  .corner .pl:nth-child(n) :is(.hd,.sum){flex-direction:column;align-items:inherit;max-width:100%;gap:calc(3*var(--u))} /* the cards are narrow but tall here */
+  .sum .lvl{flex:none;width:calc(136*var(--u))}
   .c0,.c3{border-right:1px solid var(--bg)}
   .c1,.c2{border-left:1px solid var(--bg)}
   #stRound,#stBank{top:calc(max(var(--my),17.3vw) + 10*var(--u))}
+  .side{top:auto;bottom:calc(max(var(--my),17.3vw) + 10*var(--u) + 56px)}
+  #zoomR{height:96px}
   #stTarget,#menuBtn{top:auto;bottom:calc(max(var(--my),17.3vw) + 10*var(--u))}
 }
 
@@ -205,8 +245,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .modal{background:var(--motif) var(--panel-solid);border:3px solid var(--bone);padding:calc(22*var(--k)) calc(26*var(--k));border-radius:calc(14*var(--k));width:min(94vw,calc(1100*var(--k)));max-height:calc(.95*var(--vh));overflow:auto;font-size:calc(18*var(--k))}
 .modal button,.modal select,.modal input{font-size:calc(18*var(--k));min-height:max(44px,calc(46*var(--k)));padding:calc(8*var(--k)) calc(14*var(--k));border-radius:calc(9*var(--k))}
 :root[data-theme="light"] .modal{border-color:var(--ink)}
-/* same colours as around the board */
-.modal-bg:not(.ask) .modal{--panel-solid:var(--bg);--paper:var(--corner);--muted:var(--on-bg-muted)}
+/* green, so a dialog never looks like the red screen behind it */
+.modal-bg:not(.ask) .modal{--panel-solid:var(--dlg);--paper:var(--dlg-in);--muted:var(--dlg-muted);background-image:var(--motif-green)}
 .modal h2{font:400 calc(30*var(--k))/1.15 var(--display);margin:0 0 calc(12*var(--k))}
 .modal ul{padding-left:calc(18*var(--k));margin:calc(8*var(--k)) 0 calc(16*var(--k));line-height:1.5}
 .who{background:var(--c);color:#fff;border-radius:calc(6*var(--k));padding:1px calc(8*var(--k));font-weight:700}
@@ -215,7 +255,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* questions during play stand on the inlay, so the board and every player's money stay in view */
 .ask{background:none;padding:0}
 .ask:not([hidden]),.ask:not([hidden]) .modal{animation:none}
-body:has(.ask:not([hidden])) #menuBtn{visibility:hidden}
+body:has(.ask:not([hidden])) :is(#menuBtn,.side){visibility:hidden}
 .ask .modal{
   background:var(--panel-solid);
   width:calc(336*var(--u));height:calc(290*var(--u));max-width:none;max-height:none;padding:0;border:0;border-radius:0;text-align:center;
@@ -240,7 +280,8 @@ body:has(.ask:not([hidden])) #menuBtn{visibility:hidden}
 .pic{width:calc(70*var(--u));height:calc(80*var(--u));flex:none}
 #menuModal .cols{align-items:start}
 .menu-acts{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*var(--k));margin-bottom:calc(18*var(--k))}
-.menu-acts button{min-height:calc(72*var(--k))}
+.menu-acts button{min-height:calc(66*var(--k))}
+.menu-acts .main{grid-column:1/-1}
 .setup{display:grid;grid-template-columns:calc(150*var(--k)) 1fr;gap:calc(9*var(--k)) calc(14*var(--k));align-items:center;font-weight:700}
 .setup select{display:none}
 .seg{display:flex;gap:calc(6*var(--k))}
@@ -251,11 +292,10 @@ body:has(.ask:not([hidden])) #menuBtn{visibility:hidden}
 .end{justify-content:flex-end;margin-top:calc(14*var(--k))}
 .hud-box{display:grid;grid-template-columns:auto 1fr;gap:2px calc(14*var(--k));margin-bottom:calc(14*var(--k))}
 .hud-box span{color:var(--muted)}
-.zoom-bar{display:flex;gap:calc(8*var(--k));margin-bottom:calc(14*var(--k))}
-.zoom-bar button{flex:1;padding-inline:4px;white-space:nowrap}
-.zoom-bar button.on,.tab.active,.seg .on{background:var(--accent);color:var(--accent-fg)}
+.tab.active,.seg .on,#cfgTabs .on{background:var(--accent);color:var(--accent-fg)}
 .tabs{display:flex;gap:calc(8*var(--k));margin-bottom:calc(10*var(--k))}
-.tab{flex:1}
+.tab,#cfgTabs button{flex:1}
+#cfgTabs button{padding-inline:calc(4*var(--k))}
 .tab-pane{display:none;height:calc(370*var(--k));overflow:auto}
 .tab-pane.active{display:block}
 details.asset-pl{border-bottom:1px solid var(--line);padding:calc(4*var(--k)) 0}
@@ -274,7 +314,12 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 .stat-tbl td:first-child div{display:flex;align-items:center;gap:calc(7*var(--k))}
 .stat-tbl td:first-child b{max-width:calc(150*var(--k));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat-tbl tr:nth-child(2) td{font-size:calc(20*var(--k))}
-#cfgModal .modal,#helpModal .modal{display:flex;flex-direction:column}
+#cfgModal .modal,#helpModal .modal{display:flex;flex-direction:column;max-height:calc(.8*var(--vh))}
+#cfgModal .modal{height:calc(.8*var(--vh));width:min(85vw,calc(900*var(--k)))}
+.head{margin-bottom:calc(12*var(--k))}
+.modal .head h2{margin:0 calc(8*var(--k))}
+.modal{outline:0}
+#sureModal .modal{width:min(85vw,calc(560*var(--k)))}
 #cfgBody,#helpList{flex:1;min-height:0;overflow:auto}
 #helpList{display:grid;grid-template-columns:1fr 1fr;gap:calc(16*var(--k)) calc(30*var(--k));padding:0;list-style:none;line-height:1.4}
 #helpList b:first-child{display:block;font:400 calc(20*var(--k)) var(--display);color:var(--accent)}
@@ -282,7 +327,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 #cfgBody{padding-right:calc(4*var(--k))}
 .cfg-h{font:400 calc(23*var(--k)) var(--display);margin:calc(18*var(--k)) 0 calc(8*var(--k));color:var(--accent)}
 :root[data-theme="light"] .cfg-h{color:#8a3a12}
-.cfg-h:first-child{margin-top:0}
+#cfgBody section:first-of-type .cfg-h,#cfgBody [hidden]+section .cfg-h{margin-top:0}
 .cfg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(230*var(--k)),1fr));gap:calc(9*var(--k)) calc(12*var(--k))}
 .cfg-grid>*{display:flex;flex-direction:column;justify-content:flex-end;gap:calc(4*var(--k));font-size:calc(16*var(--k));font-weight:700;color:var(--muted)}
 .cfg-grid>.wide{grid-column:1/-1}
@@ -330,6 +375,11 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
   <div class="stat" id="stRound"></div>
   <div class="stat" id="stBank"></div>
   <div class="stat" id="stTarget"></div>
+  <div class="side" id="zoomBox">
+    <input type="range" id="zoomR" min="50" max="300" step="5" value="100" aria-label="Ukuran peta (persen)">
+    <button id="zReset" title="Kembali ke 100%">100%</button>
+  </div>
+  <div class="side" id="spdBox" role="group" aria-label="Kecepatan"></div>
   <button id="menuBtn" aria-label="Menu"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M2 3h22M2 11h22M2 19h22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
   <div id="toast" role="status"></div>
   <div id="cardPop"><b></b><span></span></div>
@@ -345,13 +395,8 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
       <button id="helpBtn">Aturan Main</button>
       <button id="sfxBtn">Suara: Nyala</button>
       <button id="themeBtn">Tema: Gelap</button>
+      <button id="zFollow">Ikuti Pion: Nyala</button>
       <button class="main" id="closeMenu">Kembali Main</button>
-    </div>
-    <div class="zoom-bar">
-      <button id="zOut" aria-label="Perkecil papan">Perkecil</button>
-      <button id="zReset" aria-label="Kembalikan ukuran papan">100%</button>
-      <button id="zIn" aria-label="Perbesar papan">Perbesar</button>
-      <button id="zFollow" class="on">Ikuti pion</button>
     </div>
     <div class="hud-box" id="hud"></div>
     </div><div>
@@ -389,7 +434,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 
 <div id="lobbyModal" class="modal-bg" hidden>
   <div class="modal big">
-    <h2>Permainan Baru</h2>
+    <div class="row head"><button class="back">← Kembali</button><h2>Permainan Baru</h2></div>
     <div class="setup">
       <span>Jumlah pemain</span>
       <div><select id="np"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select><div class="seg"></div></div>
@@ -415,7 +460,6 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
     </div>
     <div class="note" id="lobbyNote"><b>Mulai Baru</b> mengakhiri permainan yang sedang berjalan. <b>Ubah Permainan Ini</b> melanjutkannya dengan cara menang, yang bermain, dan kecepatan di atas.</div>
     <div class="row end">
-      <button class="ghost" id="cancelLobby">Tutup</button>
       <button id="applyLive">Ubah Permainan Ini</button>
       <button class="main" id="startMatch">Mulai Baru</button>
     </div>
@@ -424,12 +468,12 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 
 <div id="cfgModal" class="modal-bg" hidden>
   <div class="modal">
-    <h2>Pengaturan Game</h2>
+    <div class="row head"><button class="back">← Kembali</button><h2>Pengaturan Game</h2></div>
+    <div class="tabs" id="cfgTabs"></div>
     <div id="cfgBody"></div>
     <div class="note">* berlaku saat Permainan Baru. Semua pengaturan lain langsung berlaku di permainan yang sedang berjalan dan tersimpan di browser.</div>
     <div class="row" style="justify-content:flex-end;margin-top:14px">
-      <button class="ghost" id="cfgReset">Reset ke Default</button>
-      <button class="ghost" id="cfgClose">Batal</button>
+      <button class="ghost" id="cfgReset">Reset Semua</button>
       <button class="main" id="cfgSave">Simpan</button>
     </div>
   </div>
@@ -437,49 +481,61 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 
 <div id="helpModal" class="modal-bg" hidden>
   <div class="modal">
-    <h2>Panduan Monopoli Segi Enam</h2>
+    <div class="row head"><button class="back">← Kembali</button><h2>Panduan Monopoli Segi Enam</h2></div>
     <ul id="helpList"></ul>
-    <div class="row end"><button class="main" id="closeHelp">Mengerti</button></div>
+  </div>
+</div>
+
+<div id="sureModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h2 id="sureQ"></h2>
+    <div id="sureWhy"></div>
+    <div class="row end"><button id="sureNo"></button><button class="main" id="sureYes"></button></div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script>
-const COL=['#c4432e','#2f6fa8','#6b7a1f','#8d4f7c','#b05f10','#3a3a44','#bf4373','#7b5236'];
+const COL=['#d22d2e','#156bb7','#487a00','#924f86','#b05f10','#3a3a44','#c13e77','#7b5236'];
 const GRP_COL=['#9c3b2c','#d98a32','#6f7d3c','#2b7a78','#3f6c8e','#7a4a63','#c9766a','#8a6a3a','#b9532f','#2f4f6b','#a3465a','#3f7d56'];
 const MAXLV=5;
 // every tunable game variable; edited in the ⚙ Pengaturan modal, stored under CFG_KEY
 const DEF={
-  startCash:1500,seatBonus:50,salary:1000,bankPerPlayer:5000,taxPct:12,rentPct:50,monoMult:2,
+  startCash:1500,salary:1000,bankPerPlayer:5000,taxPct:12,rentPct:50,monoMult:2,
   aucStartPct:80,aucStep:50,aucFeePct:25,
-  grpPrice:Array.from({length:12},(_,g)=>150+g*75),spPrice:[280,310,370,400],
-  bm:[1.2,1.3,1.4,1.65],tri:12,pent:4,trRent:[80,220],coRent:[70,200],
+  cityPrice:150,cityStep:30,spPrice:[280,310,370,400],
+  bm:[1.2,1.3,1.4,1.65],tri:24,pent:8,trRent:[80,220],coRent:[70,200],
   diceSides:8,doublesToJail:3,jailCost:500,jailTurns:3,
   casinoBet:200,casinoWin:5,courseCost:150,courseBonus:200,travelCost:100,
   targetBase:3000,targetPerPlayer:1000,lastRound:10,lastRentPct:100,eventEvery:5,eventLen:2,
   boomPct:25,discountPct:20,stimulus:250,
   stepMs:150,botStepMs:90,diceMs:400,boardStyle:'hex',
-  area:['Menteng','Kemang','Dago','Braga','Canggu','Ubud','PIK','Sudirman','Thamrin','Kuningan','Malioboro','Darmo'],
+  // 30 provincial capitals, cheapest first, by the 2025 living cost (KHL, Kemnaker) of their province
+  city:['Kupang','Mamuju','Palembang','Gorontalo','Mataram','Semarang','Palu','Surabaya','Medan','Kendari','Banda Aceh','Makassar','Bengkulu','Manado','Jambi',
+    'Padang','Pontianak','Banjarbaru','Bandung','Pekanbaru','Ambon','Serang','Sofifi','Yogyakarta','Manokwari','Denpasar','Jayapura','Merauke','Samarinda','Jakarta'],
   spName:['PLTS Surya','Stasiun','PLTU Bara','Tol Lingkar'],
   corner:['START','Mengunjungi Penjara','Kasino','Penjara (Masuk)','Kursus','Keliling Kota'],
   cornerShort:['Start','Jenguk','Kasino','Penjara','Kursus','Wisata'],
-  danaName:'Dana Umum',kesName:'Kesempatan',
+  danaName:'Dana',kesName:'Peluang',ver:2, // ver: see loadCfg
   lvName:['Kost','Rumah','Apartemen','Hotel','Resort'],
   danaMoney:[50,75,100,150,200,250,300,400,500],kesMoney:[100,200,300,-100,-150,-200,-300,150,-50],
   kesFwd:[2,4,6,9],kesBack:[2,4,6]
 };
-// [key, label, min, max] — for text fields max = max length; DEC keys keep decimals
+// [section, tab, fields]; field = [key, label, min, max] — for text fields max = max length; DEC keys keep decimals
 const CFG_UI=[
-  ['Ekonomi',[
-    ['startCash','Uang awal pemain *',0,1e7],['seatBonus','Tambahan uang per urutan *',0,1e6],['salary','Gaji START',0,1e6],['bankPerPlayer','Kas bank per pemain *',0,1e7],
+  ['Ekonomi','Uang',[
+    ['startCash','Uang awal pemain *',0,1e7],['salary','Gaji START',0,1e6],['bankPerPlayer','Kas bank per pemain *',0,1e7],
     ['taxPct','Pajak properti (%)',0,100],['rentPct','Sewa dasar (% nilai properti)',0,500],['monoMult','Pengali sewa grup penuh (x)',1,20],
     ['aucStartPct','Lelang: tawaran awal (% harga)',0,500],['aucStep','Lelang: kenaikan tawaran',1,1e5],['aucFeePct','Lelang: komisi pemulai (%)',0,100]]],
-  ['Harga, Sewa & Bangunan',[
-    ['grpPrice','Harga tanah per grup',1,1e6],['spPrice','Harga utilitas / transport',1,1e6],
+  ['Petak Kota','Kota',[
+    ['cityPrice','Harga kota pertama',1,1e6],['cityStep','Kenaikan harga tiap kota',0,1e5],
+    ['city','Nama kota, dari yang termurah',1,18]]],
+  ['Harga, Sewa & Bangunan','Uang',[
+    ['spPrice','Harga utilitas / transport',1,1e6],
     ['bm','Biaya bangun per tingkat (x harga tanah)',0,50],
     ['trRent','Sewa transport (punya 1 / 2)',0,1e6],['coRent','Sewa utilitas (punya 1 / 2)',0,1e6],
     ['tri','Kuota balok bangunan *',0,9999],['pent','Kuota mahkota resort *',0,9999]]],
-  ['Aturan, Dadu & Sudut',[
+  ['Aturan, Dadu & Sudut','Aturan',[
     ['diceSides','Jumlah sisi dadu (2 dadu)',2,20],['doublesToJail','Kembar berturut-turut → penjara',2,20],
     ['jailCost','Biaya keluar penjara',0,1e6],['jailTurns','Maks. giliran di penjara',1,20],
     ['casinoBet','Taruhan kasino',0,1e6],['casinoWin','Kasino menang jika dadu ≥',1,20],
@@ -487,19 +543,19 @@ const CFG_UI=[
     ['targetBase','Target menang: dasar',0,1e8],['targetPerPlayer','Target menang: + per pemain',0,1e8],
     ['lastRound','Bertahan: gaji sampai putaran',0,999],['lastRentPct','Bertahan: sewa naik tiap putaran (%)',0,1000],
     ['eventEvery','Event global tiap N putaran',1,999],['eventLen','Durasi event (putaran)',1,999]]],
-  ['Event',[
+  ['Event','Aturan',[
     ['boomPct','Event Booming: sewa + (%)',0,500],['discountPct','Event Diskon: bangun − (%)',0,100],['stimulus','Event Stimulus: START +',0,1e6]]],
-  ['Tampilan & Animasi',[
+  ['Tampilan & Animasi','Tampilan',[
     ['boardStyle','Gaya papan',0,0,[['hex','Sarang lebah (petak segi enam)'],['classic','Klasik (petak trapesium)']]],
     ['stepMs','Langkah pion pemain (ms/petak)',30,1500],['botStepMs','Langkah pion bot (ms/petak)',20,1500],['diceMs','Durasi kocok dadu (ms, 0=mati)',0,3000]]],
-  ['Kartu (0 = kartu tidak dipakai)',[
-    ['danaMoney','Dana Umum: nominal (tiap angka jadi kartu Terima & Bayar)',0,1e6],
-    ['kesMoney','Kesempatan: uang (+terima / −bayar)',-1e6,1e6],
-    ['kesFwd','Kesempatan: maju N petak',0,47],['kesBack','Kesempatan: mundur N petak',0,47]]],
-  ['Nama',[
-    ['area','Nama area grup',1,24],['spName','Nama utilitas / transport',1,24],
+  ['Kartu (0 = kartu tidak dipakai)','Kartu',[
+    ['danaMoney','Dana: nominal (tiap angka jadi kartu Terima & Bayar)',0,1e6],
+    ['kesMoney','Peluang: uang (+terima / −bayar)',-1e6,1e6],
+    ['kesFwd','Peluang: maju N petak',0,47],['kesBack','Peluang: mundur N petak',0,47]]],
+  ['Nama','Nama',[
+    ['spName','Nama utilitas / transport',1,24],
     ['corner','Nama petak sudut',1,28],['cornerShort','Label petak sudut di papan',1,9],
-    ['danaName','Nama kartu Dana Umum',1,18],['kesName','Nama kartu Kesempatan',1,18],['lvName','Nama tingkat bangunan',1,16]]]
+    ['danaName','Nama kartu Dana',1,18],['kesName','Nama kartu Peluang',1,18],['lvName','Nama tingkat bangunan',1,16]]]
 ];
 const DEC=['bm','monoMult'],CFG_KEY='monopoli_hex_cfg';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -507,8 +563,9 @@ function loadCfg(){
   const c=clone(DEF);
   try{
     const s=JSON.parse(localStorage.getItem(CFG_KEY))||{};
-    // settings saved before the rules of January 2027: numbers the player never changed move to the new defaults
-    if(!('seatBonus' in s))for(const [k,v] of Object.entries({bankPerPlayer:3500,rentPct:20,aucStartPct:50,tri:36,pent:12}))if(s[k]===v)delete s[k];
+    // settings saved by an older version: numbers the player never changed move to the new defaults
+    if(!s.city)for(const [k,v] of Object.entries({bankPerPlayer:[3500],rentPct:[20],aucStartPct:[50],tri:[36,12],pent:[12,4]}))if(v.includes(s[k]))delete s[k];
+    if(!s.ver){if(s.danaName=='Dana Umum')delete s.danaName;if(s.kesName=='Kesempatan')delete s.kesName}
     for(const k in c)if(typeof s[k]==typeof c[k]&&(!Array.isArray(c[k])||(Array.isArray(s[k])&&s[k].length==c[k].length)))c[k]=s[k];
   }catch{}
   return c;
@@ -543,6 +600,7 @@ const isActive=k=>S.pl[k].alive&&S.pl[k].laps>0;
 const aucBidders=()=>S.pl.map((_,i)=>i).filter(i=>i!=S.turn&&isActive(i));
 const offerCost=t=>2*valueOf(t);
 const gt=g=>tiles.filter(t=>t.type=='prop'&&t.g==g);
+const grpName=g=>'Grup '+String.fromCharCode(65+g);
 const grpCol=g=>GRP_COL[g%GRP_COL.length];
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -601,7 +659,7 @@ function popDice(a,b){
   e.classList.remove('dbl');
   // a roll can start mid-spin (fast bots, doubles): reset first so the dice always end straight
   if(e._tl)e._tl.kill();G.set(dice,{rotation:0,y:0,scale:1});
-  e._tl=G.timeline()
+  e._tl=G.timeline().timeScale(1/pace())
     .to(dice,{rotation:360,y:-10,duration:C.diceMs/2000,ease:'power1.out',yoyo:true,repeat:1},0)
     .to({},{duration:C.diceMs/8000,repeat:7,onRepeat:()=>show(die(),die()),onComplete:done},0)
     .fromTo(dice,{scale:.75},{scale:1,duration:.4,ease:'back.out(3)'});
@@ -631,7 +689,7 @@ function loadState(){
 function buildBoardGeometry(){
   N=9;T=6*(N-1);
   tiles=[];
-  const gCount={};
+  let n=0; // cities in board order
   for(let i=0;i<T;i++){
     const s=Math.floor(i/(N-1)),j=i%(N-1);
     const t={i,s,j,g:s,owner:-1,lv:0};
@@ -640,8 +698,7 @@ function buildBoardGeometry(){
     else if(j==4)t.type=['tax','co','tr'][s%3];
     else{
       const gi=j<3?0:1;
-      t.type='prop';t.gi=gi;t.g=s*2+gi;
-      gCount[t.g]=(gCount[t.g]||0)+1;t.n=gCount[t.g];
+      t.type='prop';t.gi=gi;t.g=s*2+gi;t.n=n++;
     }
     tiles.push(t);
   }
@@ -695,7 +752,7 @@ function nameTiles(){
     else if(t.type=='dana'||t.type=='kes'){t.name=t.type=='dana'?C.danaName:C.kesName;t.label=t.name}
     else if(t.type=='tax'){t.name='Pajak Properti ('+C.taxPct+'%)';t.label='Pajak'}
     else if(t.type=='co'||t.type=='tr'){t.name=C.spName[sp[t.s]];t.price=C.spPrice[sp[t.s]];t.label=t.name}
-    else{t.price=C.grpPrice[t.g];t.name=C.area[t.g]+' '+t.n;t.label=C.area[t.g]}
+    else{t.price=C.cityPrice+C.cityStep*t.n;t.name=t.label=C.city[t.n]}
   });
 }
 function applyCfg(){
@@ -709,21 +766,19 @@ function init(){
   clearTimeout(botTimer);auc=null;peek=false;$('aucModal').hidden=true;$('tokL').innerHTML='';
   P=+$('np').value;
   buildBoardGeometry();
-  const r=Array.from({length:P},(_,k)=>[k,die()+die()+Math.random()*.5]).sort((a,b)=>b[1]-a[1]);
-  const cash=k=>C.startCash+C.seatBonus*r.findIndex(x=>x[0]==k); // makes up for moving later
   S={
     pl:Array.from({length:P},(_,k)=>{
       const cfg=customCfg[k]||{};
-      return {name:cfg.name||('Pemain '+(k+1)),cash:cash(k),pos:0,alive:true,laps:0,jail:false,jailT:0,bonusSalary:0,freeJail:0,rentEarned:0,rentPaid:0,jailCount:0,history:[cash(k)]};
+      return {name:cfg.name||('Pemain '+(k+1)),cash:C.startCash,pos:0,alive:true,laps:0,jail:false,jailT:0,bonusSalary:0,freeJail:0,rentEarned:0,rentPaid:0,jailCount:0,history:[C.startCash]};
     }),
-    order:r.map(x=>x[0]),ti:0,phase:'roll',round:1,c20:0,extra:false,
+    order:Array.from({length:P},(_,k)=>k),ti:0,phase:'roll',round:1,c20:0,extra:false,
     decks:{dana:[],kes:[]},tri:C.tri,pent:C.pent,bank:C.bankPerPlayer*P,
     mode:$('mode').value,winMode:$('winMode').value,anim:false,lastFrom:-1,over:false,
     event:null,eventLeft:0
   };
-  S.turn=S.order[0];sel=0;
+  S.turn=0;sel=0;
   $('over').hidden=true;$('dice').innerHTML='<span class="die">?</span><span class="die">?</span>';$('log').innerHTML='';
-  log('Game dimulai: '+P+' pemain, 48 petak (2d'+C.diceSides+'). Urutan: '+S.order.map(k=>pName(k)+' ('+S.pl[k].cash+')').join(' → '));
+  log('Game dimulai: '+P+' pemain, 48 petak (2d'+C.diceSides+'). Urutan: '+S.order.map(k=>pName(k)).join(' → '));
   saveState();draw();scheduleBot();
 }
 
@@ -800,8 +855,9 @@ function giveStartSalary(k,exact){
 }
 
 // S.anim + S.walk (steps left) are saved, so a walk cut off by closing the game resumes on load
+const pace=()=>Math.sqrt($('spd').value/280),walkMs=k=>(isBot(k)?C.botStepMs:C.stepMs)*pace(); // 1.5x, 1x or 0.5x the set times
 function moveAnimate(k,steps,delay=0){
-  const spd=+$('spd').value,stepDelay=isBot(k)?C.botStepMs:C.stepMs,s0=S;
+  const spd=+$('spd').value,s0=S;
   const done=()=>{S.anim=S.tour=false;land(k);afterLand(k)};
   if(steps<=0||(isBot(k)&&spd<=100)){advanceImmediate(k,steps);done();return}
   S.anim=true;S.walk=steps;saveState();
@@ -810,7 +866,7 @@ function moveAnimate(k,steps,delay=0){
     if(S.walk<=0)return done();
     const p=S.pl[k],next=(p.pos+1)%T;
     if(next==0){p.laps++;giveStartSalary(k,S.walk==1)}
-    p.pos=next;S.walk--;playSfx('step');draw();setTimeout(tick,stepDelay);
+    p.pos=next;S.walk--;playSfx('step');draw();setTimeout(tick,walkMs(k));
   }
   if(delay){draw();setTimeout(tick,delay)}else tick();
 }
@@ -895,7 +951,7 @@ function roll(){
     if(!p.alive)return endTurn();
   }
   // let the dice finish shuffling before the token moves (skipped for fast bots)
-  moveAnimate(k,d,G&&C.diceMs>0?C.diceMs+50:0);
+  moveAnimate(k,d,G&&C.diceMs>0?C.diceMs*pace()+50:0);
 }
 function afterLand(k){
   const p=S.pl[k],t=tiles[p.pos];
@@ -1117,6 +1173,7 @@ function motif(name,alpha,cols){
   document.documentElement.style.setProperty(name,'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><g opacity="'+alpha+'">'+g+'</g></svg>')+'")');
 }
 motif('--motif',.16,[MUSTARD,'#c9583f','#c9583f',MUSTARD]);
+motif('--motif-green',.13,[MUSTARD,'#7fbf7a','#7fbf7a',MUSTARD]);
 motif('--motif-dark',.14,[INK,INK,INK,INK]);
 // a name too long to read at size min loses its end
 function clip(s,w,min){if(fit(s,w,99)>=min)return s;while(s&&fit(s+'…',w,99)<min)s=s.slice(0,-1).trim();return s+'…'}
@@ -1163,14 +1220,15 @@ function sym(t,y,c=COL[t.owner]){
 }
 function hexTile(t){
   const own=t.owner>=0,dark=t.type=='prop'||t.type=='co'||t.type=='tr',corner=t.j==0,ink=dark?INK:BONE;
-  const T=(y,s,max,w=46)=>'<text y="'+y+'" fill="'+ink+'" style="font-size:'+fit(s,w,max).toFixed(1)+'px">'+s+'</text>';
+  // a long name is set up to 15% narrower, so its letters can be taller
+  const T=(y,s,max,w=46.5)=>{const f=fit(s,w,max),z=Math.min(max,f/.85);return '<text y="'+y+'" fill="'+ink+'" transform="scale('+(f/z).toFixed(3)+' 1)" style="font-size:'+z.toFixed(1)+'px">'+s+'</text>'};
   const band=(y,c)=>'<rect clip-path="url(#tileClip)" x="-30" y="'+y+'" width="60" height="20" fill="'+c+'"/>';
   const name=clip(t.label,46,8.6);
   let h='<g transform="translate('+t.x+' '+t.y+') scale('+ART+')">';
-  if(own)h+=band(15.5,COL[t.owner]);
+  if(own)h+=band(15.5,COL[t.owner])+'<text y="25" fill="#fff" style="font-size:11.5px">'+(t.owner+1)+'</text>';
   if(t.type=='prop')h+=band(-32,grpCol(t.g))+T(own?-.5:1.5,name,13.4)+(own?sym(t,8.5):T(15,fm(t.price),13));
   else h+='<g transform="translate(0 '+(corner?-5:t.price?-10:-7)+') scale('+(corner?1.06:.84)+')">'+tileIcon(t)+'</g>'+
-    T(corner?17:t.price?8.5:13,name,corner?12:11.6,corner?36:46)+(t.price&&!own?T(19,fm(t.price),11.5,30):'');
+    T(corner?17:t.price?8.5:13,name,corner?13:12.8,corner?36:46.5)+(t.price&&!own?T(19,fm(t.price),11.5,30):'');
   return h+'</g>';
 }
 const tilePic=t=>'<svg class="pic" viewBox="'+[t.x-30,t.y-34,60,68]+'" aria-hidden="true"><polygon points="'+hexAt(t.x,t.y,HS)+'" fill="'+tileBg(t)+'"/>'+hexTile(t)+'<polygon points="'+hexAt(t.x,t.y,HS)+'" '+stroke(BONE,2.5)+'/></svg>';
@@ -1184,7 +1242,7 @@ function classicTile(t){
   const dir=Math.atan((t.py-t.by)/(t.px-t.bx||1e-6))*180/Math.PI,T=(y,s)=>'<text y="'+y+'" fill="'+ink+'" style="font-size:'+fit(s,64,13).toFixed(1)+'px">'+s+'</text>';
   if(!t.j)return '<g transform="translate('+t.x.toFixed(1)+' '+(t.y-6).toFixed(1)+')">'+tileIcon(t)+'<text y="24" fill="'+ink+'" style="font-size:'+fit(t.label,54,12).toFixed(1)+'px">'+t.label+'</text></g>';
   return (t.type=='prop'?'<polygon points="'+ptsStr(t.barPoly)+'" fill="'+grpCol(t.g)+'"/>':'')+
-    (t.owner>=0?'<polygon points="'+ptsStr(t.ownerPoly)+'" fill="'+COL[t.owner]+'"/>':'')+
+    (t.owner>=0?'<polygon points="'+ptsStr(t.ownerPoly)+'" fill="'+COL[t.owner]+'"/><text x="'+t.ownerPoly.reduce((a,p)=>a+p[0]/4,0).toFixed(1)+'" y="'+(t.ownerPoly.reduce((a,p)=>a+p[1]/4,0)+3.6).toFixed(1)+'" fill="#fff" style="font-size:10.5px">'+(t.owner+1)+'</text>':'')+
     (t.type=='prop'&&t.owner>=0?'<g transform="translate('+t.bx.toFixed(1)+' '+t.by.toFixed(1)+') rotate('+rot.toFixed(1)+') scale(.72)"><rect x="-26" y="-8" width="52" height="15" rx="3" fill="'+BONE+'"/>'+sym(t,0)+'</g>':'')+
     (t.type=='prop'?'':'<g transform="translate('+t.bx.toFixed(1)+' '+t.by.toFixed(1)+') rotate('+rot.toFixed(1)+') scale(.8)">'+tileIcon(t)+'</g>')+
     '<g transform="translate('+((t.x+t.prx)/2).toFixed(1)+' '+((t.y+t.pry)/2).toFixed(1)+') rotate('+dir.toFixed(1)+')">'+T(t.price?-2:4,clip(t.label,64,8))+(t.price?T(11,fm(t.price)):'')+'</g>';
@@ -1231,7 +1289,7 @@ function drawTokens(){
     if(p.jail&&p.pos==N-1)hop([x,y],.55,40); // sent to jail: one big jump
     else{
       // passing START is always forward; only "Mundur" cards walk back
-      const dir=!lapped&&back<fwd&&back<=6?-1:1,n=dir>0?fwd:back,d=Math.max(.04,(isBot(k)?C.botStepMs:C.stepMs)/1000*.9);
+      const dir=!lapped&&back<fwd&&back<=6?-1:1,n=dir>0?fwd:back,d=Math.max(.04,walkMs(k)/1000*.9);
       for(let s=1;s<=n;s++)hop(tokXY(k,(from+dir*s+T)%T),d,7);
     }
     const left=tl.duration()-tl.time();tl.timeScale(left>1.5?left/1.5:1); // catch up if bots outrun the animation
@@ -1268,11 +1326,12 @@ function draw(){
   $('pls').innerHTML=seat.map((ks,c)=>ks.length?'<div class="corner c'+c+(ks.length>1?' two':'')+'">'+ks.map(k=>{
     const p=S.pl[k],nw=netWorth(k),own=[...new Set(tiles.filter(t=>t.owner==k).map(t=>t.type=='prop'?grpCol(t.g):MUSTARD))];
     const tags=p.alive?[p.jail&&'Penjara',p.freeJail>0&&'Bebas x'+p.freeJail].filter(Boolean):['Bangkrut'];
+    const two=ks.length>1,tagBox=tags.length?'<div class="tags">'+tags.map(x=>'<span class="badge">'+x+'</span>').join('')+'</div>':'';
     return '<div class="pl'+(k==act&&!over?' on':'')+(p.alive?'':' out')+'" data-k="'+k+'" style="--c:'+COL[k]+'">'+
-      '<div class="nm"><span class="tok">'+(k+1)+'</span><b>'+pName(k)+'</b>'+(isBot(k)?'<span class="badge">Bot</span>':'')+'</div>'+
-      '<div class="money"><div class="cash">'+fm(shown['c'+k]??p.cash)+'</div><div class="tags">'+tags.map(x=>'<span class="badge">'+x+'</span>').join('')+'</div><div class="wealth">Kekayaan '+fm(nw)+'</div></div>'+
+      (two?'<div class="hd">':'')+'<div class="nm"><span class="tok">'+(k+1)+'</span><b>'+pName(k)+'</b>'+(isBot(k)?'<span class="badge">Bot</span>':'')+'</div>'+(two?tagBox+'</div><div class="sum">':'')+
+      '<div class="money"><div class="cash">'+fm(shown['c'+k]??p.cash)+'</div>'+(two?'':tagBox)+'<div class="wealth">Kekayaan '+fm(nw)+'</div></div>'+
       '<div class="lvl"><div class="prog"><i style="width:'+Math.max(0,Math.min(100,nw/full*100))+'%"></i></div>'+
-      '<div class="own">'+own.slice(0,8).map(c=>'<i style="--g:'+c+'"></i>').join('')+'</div></div></div>';
+      '<div class="own">'+own.slice(0,8).map(c=>'<i style="--g:'+c+'"></i>').join('')+'</div></div>'+(two?'</div>':'')+'</div>';
   }).join('')+'</div>':'').join('');
   tweenCash();
 
@@ -1331,7 +1390,7 @@ function renderAsk(){
         return '<button class="sell-row" aria-label="'+s+', '+x.name+', '+(x.type=='prop'?LN[x.lv]:'')+'" style="--g:'+tileCol(x)+'" onclick="sellTile('+x.i+')">'+tilePic(x)+'<span>'+s+'</span></button>';
       }).join('')+'</div><div class="note">'+(short?'Kas bank tinggal '+fm(S.bank)+'. Petak yang tidak sanggup dibeli bank diserahkan ke '+to+', dan nilai lebihnya hangus.':'Bangunan di atas petak ikut terjual.')+'</div>';
   }else if(offer){
-    const c=fm(offerCost(t)),n=[t.lv>1&&LN[t.lv]+' ikut terjual.',fullIf(t,k)&&'Grup '+C.area[t.g]+' milik '+pName(k)+' jadi lengkap.'].filter(Boolean).join(' ');
+    const c=fm(offerCost(t)),n=[t.lv>1&&LN[t.lv]+' ikut terjual.',fullIf(t,k)&&grpName(t.g)+' milik '+pName(k)+' jadi lengkap.'].filter(Boolean).join(' ');
     askHead('askTitle','Jual '+t.name+'?',t,42);
     $('askBody').innerHTML='<p>'+who(t.owner)+', '+who(k)+' menawar 2x nilainya</p>'+(n?'<div class="note">'+n+'</div>':'')+
       '<div class="acts"><button class="main" onclick="answerOffer(true)"><span>Terima</span><span>+'+c+'</span></button><button onclick="answerOffer(false)">Tolak</button></div>';
@@ -1342,6 +1401,7 @@ function info(){
   const t=tiles[sel];if(!t)return;
   const kv=[],mine=t.owner==S.turn&&t.type=='prop'&&!S.over&&!isBot(S.turn);let note='';
   if(t.price){
+    if(t.type=='prop')kv.push(['Grup',String.fromCharCode(65+t.g)+', '+gt(t.g).length+' petak']);
     kv.push(['Pemilik',t.owner<0?'Belum ada':pName(t.owner)],['Harga',fm(t.price)],['Sewa sekarang',t.owner<0?'0':fm(rent(t))]);
     if(t.owner<0)kv.push(['Sewa jika dibeli '+pName(S.turn),fm(rentAs(t,S.turn))]);
     if(t.type=='prop'&&t.owner>=0)kv.push(['Bangunan',LN[t.lv]]);
@@ -1363,7 +1423,7 @@ function hold(){
     let blk=0,crn=0;mine.forEach(t=>t.lv==5?crn++:blk+=Math.max(0,t.lv-1));
     const body=[...new Set(mine.map(t=>t.g))].map(g=>{
       const m=mine.filter(t=>t.g==g);
-      return '<div>'+mini(m[0])+C.area[g]+': <b>'+m.length+' dari '+gt(g).length+' petak</b>, '+m.map(t=>LN[t.lv]).join(', ')+'</div>';
+      return '<div>'+mini(m[0])+grpName(g)+': <b>'+m.length+' dari '+gt(g).length+' petak</b>, '+m.map(t=>t.name+' '+LN[t.lv]).join(', ')+'</div>';
     }).join('')||'<div>Belum punya hunian</div>';
     return '<details class="asset-pl"'+(k==S.turn?' open':'')+'><summary><span>'+who(k)+(p.alive?'':' (Bangkrut)')+'</span><small>'+mine.length+' hunian, '+blk+' balok, '+crn+' mahkota</small></summary><div>'+body+'</div></details>';
   }).join('');
@@ -1379,7 +1439,7 @@ function renderLobbyRows(){
     return '<div class="setup-row" style="--c:'+COL[k]+'"><span class="tok">'+(k+1)+'</span><input data-k="'+k+'" class="sn" aria-label="Nama pemain '+(k+1)+'" value="'+esc(cfg.name)+'"></div>';
   }).join('');
 }
-function pick(id,v){$(id).value=v;saveLobbyCustom();renderLobbyRows();$(id).nextElementSibling.querySelector('.on').focus()}
+function pick(id,v){$(id).value=v;saveLobbyCustom();renderLobbyRows();renderSpd();$(id).nextElementSibling.querySelector('.on').focus()}
 function saveLobbyCustom(){
   document.querySelectorAll('.sn').forEach(el=>{const k=+el.dataset.k;customCfg[k]=customCfg[k]||{};customCfg[k].name=el.value.trim()||('Pemain '+(k+1))});
 }
@@ -1387,33 +1447,46 @@ function saveLobbyCustom(){
 // the tile a setting belongs to, if any: its card takes that tile's colours and icon
 const CFG_TILE={salary:'start',taxPct:'tax',jailCost:'gojail',jailTurns:'gojail',doublesToJail:'gojail',casinoBet:'kasino',casinoWin:'kasino',courseCost:'kursus',courseBonus:'kursus',travelCost:'wisata',danaName:'dana',danaMoney:'dana',kesName:'kes',kesMoney:'kes',kesFwd:'kes',kesBack:'kes'};
 const CORNERS=['start','jail','kasino','gojail','kursus','wisata'];
+const cityG=i=>tiles.find(t=>t.type=='prop'&&t.n==i).g,cityCap=(i,p,st)=>grpName(cityG(i))+', harga '+fm(p+st*i);
 function cfgCard(k,i,cap){
   const sp=[['co',1],['tr',2],['co',4],['tr',5]][{trRent:1,coRent:0}[k]??(['spName','spPrice'].includes(k)?i:-1)];
-  const type=/^(grpPrice|area)$/.test(k)?'prop':sp?sp[0]:/^corner/.test(k)?CORNERS[i]:CFG_TILE[k],lv=k=='lvName'?i+1:k=='bm'?i+2:0;
+  const type=k=='city'?'prop':sp?sp[0]:/^corner/.test(k)?CORNERS[i]:CFG_TILE[k],lv=k=='lvName'?i+1:k=='bm'?i+2:0;
   if(!type&&!lv)return ['','<small>'+cap+'</small>'];
-  const t={type,g:i,s:sp&&sp[1],price:sp},bg=lv?BONE:tileBg(t),ink=bg==BONE||bg==MUSTARD?INK:BONE;
+  const t={type,s:sp&&sp[1],price:sp},bg=lv?BONE:tileBg(t),ink=bg==BONE||bg==MUSTARD?INK:BONE;
   const pic=lv?'<svg viewBox="'+(lv==MAXLV?'-13 -9 26 18" style="width:28px"':-5.5*lv+' -9 '+11*lv+' 18" style="width:'+12*lv+'px"')+' aria-hidden="true">'+sym({lv},0,INK)+'</svg>':type=='prop'?'':'<svg viewBox="-15 -14 30 28" aria-hidden="true">'+tileIcon(t)+'</svg>';
-  return [' class="fc'+(type=='prop'?' prop':'')+'" style="--b:'+bg+';--i:'+ink+(type=='prop'?';--g:'+grpCol(i):'')+'"','<small>'+pic+cap+'</small>'];
+  return [' class="fc'+(type=='prop'?' prop':'')+'" style="--b:'+bg+';--i:'+ink+(type=='prop'?';--g:'+grpCol(cityG(i)):'')+'"','<small>'+pic+cap+'</small>'];
 }
 function cfgCap(k,i,n){
-  if(n==12)return k=='area'?'Grup '+(i+1):C.area[i];
+  if(k=='city')return cityCap(i,C.cityPrice,C.cityStep);
   if(k=='bm')return C.lvName[i+1];
   if(k=='spPrice')return C.spName[i];
   if(k=='spName')return ['Utilitas','Transport'][i%2];
   if(k=='lvName')return 'Tingkat '+(i+1);
   return i+1;
 }
+const CFG_TABS=['Uang','Kota','Aturan','Kartu','Nama','Tampilan'];
+// all tabs stay in the form, so Simpan reads every field
+function cfgTab(tab){
+  $('cfgTabs').innerHTML=CFG_TABS.map(t=>'<button'+(t==tab?' class="on"':'')+' aria-pressed="'+(t==tab)+'" onclick="cfgTab(\''+t+'\');$(\'cfgTabs\').querySelector(\'.on\').focus()">'+t+'</button>').join('');
+  $('cfgBody').querySelectorAll('section').forEach(s=>s.hidden=s.dataset.tab!=tab);$('cfgBody').scrollTop=0;
+}
 function renderCfg(c){
-  $('cfgBody').innerHTML=CFG_UI.map(([sec,fields])=>'<h3 class="cfg-h">'+sec+'</h3><div class="cfg-grid">'+fields.map(([k,lbl,min,max,opts])=>{
+  $('cfgBody').innerHTML=CFG_UI.map(([sec,tab,fields])=>'<section data-tab="'+tab+'"><h3 class="cfg-h">'+sec+'</h3><div class="cfg-grid">'+fields.map(([k,lbl,min,max,opts])=>{
     const v=c[k],list=Array.isArray(v),txt=typeof (list?v[0]:v)=='string';
     if(opts)return '<label>'+lbl+'<select data-k="'+k+'">'+opts.map(([id,l])=>'<option value="'+id+'"'+(v==id?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';
-    const inp=(val,i)=>'<input data-k="'+k+'"'+(list?' data-i="'+i+'"':'')+(txt?' type="text" maxlength="'+max+'"':' type="number" min="'+min+'" max="'+max+'" step="'+(DEC.includes(k)?'0.05':'1')+'"')+' value="'+val+'">';
+    const inp=(val,i)=>'<input data-k="'+k+'"'+(list?' data-i="'+i+'" aria-label="'+esc(lbl)+', '+(i+1)+'"':'')+(txt?' type="text" maxlength="'+max+'"':' type="number" min="'+min+'" max="'+max+'" step="'+(DEC.includes(k)?'0.05':'1')+'"')+' value="'+val+'">';
     return list?'<div class="wide">'+lbl+'<span class="cfg-list">'+v.map((x,i)=>{const [a,cap]=cfgCard(k,i,cfgCap(k,i,v.length));return '<span'+a+'>'+cap+inp(x,i)+'</span>'}).join('')+'</span></div>':cfgCard(k)[0]?'<label'+cfgCard(k)[0]+'>'+cfgCard(k,0,lbl)[1]+inp(v)+'</label>':'<label>'+lbl+inp(v)+'</label>';
-  }).join('')+'</div>').join('');
+  }).join('')+'</div></section>').join('');
 }
+// the price above every city follows the two price fields while they are edited
+$('cfgBody').oninput=e=>{
+  if(!/^city(Price|Step)$/.test(e.target.dataset.k))return;
+  const v=k=>+$('cfgBody').querySelector('[data-k='+k+']').value||0;
+  $('cfgBody').querySelectorAll('[data-k=city]').forEach((el,i)=>el.parentNode.querySelector('small').textContent=cityCap(i,v('cityPrice'),v('cityStep')));
+};
 // form → validated copy of C: numbers clamped to [min,max], empty/invalid → default, names stripped of HTML chars
 function readCfg(){
-  const c=clone(C),f={};CFG_UI.forEach(s=>s[1].forEach(x=>f[x[0]]=x));
+  const c=clone(C),f={};CFG_UI.forEach(s=>s[2].forEach(x=>f[x[0]]=x));
   document.querySelectorAll('#cfgBody input,#cfgBody select').forEach(el=>{
     const k=el.dataset.k,i=el.dataset.i,def=i==null?DEF[k]:DEF[k][i];
     let v;
@@ -1426,8 +1499,7 @@ function readCfg(){
 }
 function renderHelp(){
   $('helpList').innerHTML=
-    '<li><b>Papan Heksagonal 48 Petak & Dadu 2d'+C.diceSides+':</b> Setiap sisi berisi 7 petak jalan + 1 petak sudut (2–8 pemain).</li>'+
-    '<li><b>Uang Awal:</b> Pemain pertama mendapat '+C.startCash+'. Tiap urutan berikutnya mendapat tambahan '+C.seatBonus+', karena jalan belakangan.</li>'+
+    '<li><b>Papan Heksagonal 48 Petak & Dadu 2d'+C.diceSides+':</b> Setiap sisi berisi 7 petak jalan + 1 petak sudut (2–8 pemain). 30 petak kota terbagi dalam grup A sampai L, dari '+C.city[0]+' ('+fm(C.cityPrice)+') sampai '+C.city[29]+' ('+fm(C.cityPrice+29*C.cityStep)+').</li>'+
     '<li><b>Gaji START:</b> '+C.salary+', dibayar penuh hanya jika kas bank cukup untuk gaji semua pemain yang belum bangkrut. Jika tidak, pemain tidak mendapat gaji.</li>'+
     '<li><b>Putaran Pertama:</b> Pemain hanya melempar dadu dan berjalan. Semua aksi, seperti beli, sewa, kartu, pajak, dan penjara, baru berlaku setelah ia melewati START satu kali.</li>'+
     '<li><b>Petak Kosong:</b> Pilih <b>Beli</b>, <b>Lelang</b> untuk pemain lain (mulai '+C.aucStartPct+'% harga, dan kamu mendapat komisi '+C.aucFeePct+'%), atau <b>Lewati</b> tanpa lelang.</li>'+
@@ -1441,14 +1513,37 @@ function renderHelp(){
     '<li><b>Bertahan Terakhir:</b> Tanpa target. Setelah putaran '+C.lastRound+', gaji START berhenti dan semua sewa naik '+C.lastRentPct+'% tiap putaran, sampai tinggal satu pemain.</li>'+
     '<li><b>Sertifikat Petak:</b> Sentuh petak mana pun untuk melihat pemilik, sewa, dan tombol Bangun.</li>'+
     '<li><b>Pengaturan:</b> Ubah semua angka, nama petak, sisi dadu, dan kecepatan pion.</li>'+
-    '<li><b>Keyboard:</b> Spasi untuk aksi utama, Esc untuk Lewati, Ctrl + roda mouse untuk zoom.</li>';
+    '<li><b>Keyboard:</b> Spasi untuk aksi utama, Esc untuk Lewati, Ctrl + roda mouse untuk zoom. Penggeser di kiri papan mengatur ukuran peta (50–300%), dan tombol di kanan mengatur kecepatan.</li>';
 }
 $('menuBtn').onclick=()=>{$('menuModal').hidden=false};$('closeMenu').onclick=()=>$('menuModal').hidden=true;
 $('menuModal').onclick=e=>{if(e.target===$('menuModal'))$('menuModal').hidden=true};
-$('cfgBtn').onclick=()=>{$('menuModal').hidden=true;renderCfg(C);$('cfgModal').hidden=false};
-$('cfgReset').onclick=()=>renderCfg(clone(DEF));
-$('cfgClose').onclick=()=>$('cfgModal').hidden=true;
-$('cfgModal').onclick=e=>{if(e.target===$('cfgModal'))$('cfgModal').hidden=true};
+// ask before something is lost
+function sure(q,why,no,yes,fn){
+  $('sureQ').textContent=q;$('sureWhy').textContent=why;$('sureNo').textContent=no;$('sureYes').textContent=yes;
+  $('sureNo').onclick=()=>$('sureModal').hidden=true;$('sureYes').onclick=()=>{$('sureModal').hidden=true;fn()};
+  $('sureModal').hidden=false;
+}
+// Kembali, Esc and a click beside the dialog all lead back to the menu
+document.querySelectorAll('.back').forEach(b=>{
+  const m=b.closest('.modal-bg'),go=()=>{m.hidden=true;$('menuModal').hidden=false};
+  b.onclick=()=>{
+    if(m.id=='lobbyModal')saveLobbyCustom();
+    if(m.id=='cfgModal'&&JSON.stringify(readCfg())!=JSON.stringify(C))sure('Buang perubahan?','Perubahan di Pengaturan belum disimpan.','Lanjut mengubah','Buang',go);else go();
+  };
+  m.onclick=e=>{if(e.target===m)b.click()};
+});
+// only the top dialog can be used: everything behind it is off for touch, Tab and screen readers
+const MODALS=[...document.querySelectorAll('.modal-bg')],openModals=()=>MODALS.filter(m=>!m.hidden);let topModal=null,focusBack=null;
+MODALS.forEach(m=>{const d=m.firstElementChild,h=d.querySelector('h2,#winner');d.tabIndex=-1;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby',h.id||(h.id=m.id+'T'))});
+function stackModals(){
+  const open=openModals(),top=open[open.length-1]||null;if(top==topModal)return;
+  if(!topModal)focusBack=document.activeElement;
+  topModal=top;document.querySelector('main').inert=!!top;MODALS.forEach(m=>m.inert=m!=top);
+  (top?top.firstElementChild:focusBack)?.focus({preventScroll:true});
+}
+{const o=new MutationObserver(stackModals);MODALS.forEach(m=>o.observe(m,{attributes:true,attributeFilter:['hidden']}))}
+$('cfgBtn').onclick=()=>{$('menuModal').hidden=true;renderCfg(C);cfgTab('Uang');$('cfgModal').hidden=false};
+$('cfgReset').onclick=()=>{const t=$('cfgTabs').querySelector('.on').textContent;renderCfg(clone(DEF));cfgTab(t)};
 $('cfgSave').onclick=()=>{
   C=readCfg();try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch{}
   S.decks={dana:[],kes:[]}; // reshuffle so edited cards take effect now
@@ -1456,12 +1551,14 @@ $('cfgSave').onclick=()=>{
 };
 
 $('lobbyBtn').onclick=()=>{$('menuModal').hidden=true;renderLobbyRows();$('lobbyModal').hidden=false};
-$('cancelLobby').onclick=()=>$('lobbyModal').hidden=true;
 $('applyLive').onclick=()=>{
   S.mode=$('mode').value;S.winMode=$('winMode').value;
   $('lobbyModal').hidden=true;saveState();draw();scheduleBot();
 };
-$('startMatch').onclick=()=>{saveLobbyCustom();$('lobbyModal').hidden=true;init()};
+$('startMatch').onclick=()=>{
+  const go=()=>{saveLobbyCustom();$('lobbyModal').hidden=true;init()};
+  if(!S.over&&(S.round>1||S.pl.some(p=>p.pos)))sure('Akhiri permainan ini?','Permainan di putaran '+S.round+' akan dihapus dan tidak bisa dikembalikan.','Batal','Mulai Baru',go);else go();
+};
 
 document.querySelectorAll('.tab').forEach(btn=>{
   btn.onclick=()=>{
@@ -1483,30 +1580,35 @@ $('skip').onclick=()=>{if(!S.anim&&!isBot(S.turn))skipPhase()};
 $('jail').onclick=payJail;$('again').onclick=()=>{renderLobbyRows();$('over').hidden=true;$('lobbyModal').hidden=false};
 $('sfxBtn').onclick=()=>{sfxOn=!sfxOn;$('sfxBtn').textContent='Suara: '+(sfxOn?'Nyala':'Mati')};
 $('themeBtn').onclick=()=>{const light=document.documentElement.getAttribute('data-theme')!='light';document.documentElement.setAttribute('data-theme',light?'light':'dark');$('themeBtn').textContent='Tema: '+(light?'Terang':'Gelap')};
-$('helpBtn').onclick=()=>{$('menuModal').hidden=true;renderHelp();$('helpModal').hidden=false};$('closeHelp').onclick=()=>$('helpModal').hidden=true;
-$('helpModal').onclick=e=>{if(e.target===$('helpModal'))$('helpModal').hidden=true};
-$('lobbyModal').onclick=e=>{if(e.target===$('lobbyModal'))$('lobbyModal').hidden=true};
+$('helpBtn').onclick=()=>{$('menuModal').hidden=true;renderHelp();$('helpModal').hidden=false};
 // zoom resizes the SVG itself (not a CSS transform), so every edge stays reachable by scrolling;
 // (cx,cy) = point inside the scroll box that stays under the cursor
 function setZoom(z,cx,cy){
   const sc=$('board-scroll'),b=$('board'),sr=sc.getBoundingClientRect(),r=b.getBoundingClientRect();
   if(cx==null){cx=sc.clientWidth/2;cy=sc.clientHeight/2}
   const fx=r.width?(sr.left+cx-r.left)/r.width:.5,fy=r.height?(sr.top+cy-r.top)/r.height:.5;
-  zoom=Math.max(1,Math.min(3,z));
-  b.style.setProperty('--z',zoom);
-  sc.classList.toggle('zoomed',zoom>1);
+  zoom=Math.max(.5,Math.min(3,z));
+  b.style.setProperty('--z',zoom);document.documentElement.style.setProperty('--cz',zoom>1?Math.max(.75,1.5-.5*zoom):.32+.68*zoom);
+  sc.classList.toggle('zoomed',zoom>1);sc.classList.toggle('small',zoom<1);
   const r2=b.getBoundingClientRect();
   sc.scrollLeft+=r2.left+fx*r2.width-(sr.left+cx);
   sc.scrollTop+=r2.top+fy*r2.height-(sr.top+cy);
-  $('zReset').textContent=Math.round(zoom*100)+'%';
+  $('zReset').textContent=Math.round(zoom*100)+'%';$('zoomR').value=zoom*100;
 }
+// while zoomed in, tile i goes to about the place it has at 100%, which no card or panel covers
 function focusTile(i,smooth){
   // SVG elements have no offsetLeft, so measure against the scroll box
-  const sc=$('board-scroll'),r=$('board').getBoundingClientRect(),sr=sc.getBoundingClientRect(),t=tiles[i],k=r.width/VB[2];
-  sc.scrollTo({left:sc.scrollLeft+r.left-sr.left+(t.px-VB[0])*k-sc.clientWidth/2,top:sc.scrollTop+r.top-sr.top+(t.py-VB[1])*k-sc.clientHeight/2,behavior:smooth?'smooth':'auto'});
+  const sc=$('board-scroll'),r=$('board').getBoundingClientRect(),sr=sc.getBoundingClientRect(),t=tiles[i],k=r.width/VB[2],q=.8*k/zoom;
+  sc.scrollTo({left:sc.scrollLeft+r.left-sr.left+(t.px-VB[0])*k-sc.clientWidth/2-(t.px-CX)*q,top:sc.scrollTop+r.top-sr.top+(t.py-VB[1])*k-sc.clientHeight/2-(t.py-CY)*q,behavior:smooth?'smooth':'auto'});
 }
-$('zIn').onclick=()=>setZoom(zoom*1.25);$('zOut').onclick=()=>setZoom(zoom/1.25);$('zReset').onclick=()=>setZoom(1);
-$('zFollow').onclick=()=>{followOn=!followOn;$('zFollow').classList.toggle('on',followOn);if(followOn&&zoom>1)focusTile(S.pl[S.turn].pos,true)};
+const follow=()=>{if(followOn&&zoom>1)focusTile(S.pl[S.turn].pos)};
+$('zoomR').oninput=()=>{setZoom($('zoomR').value/100);follow()};$('zReset').onclick=()=>setZoom(1);
+$('zFollow').onclick=()=>{followOn=!followOn;$('zFollow').textContent='Ikuti Pion: '+(followOn?'Nyala':'Mati');follow()};
+// one tap on the screen sets the same speed as the choice in Permainan Baru
+function renderSpd(){
+  $('spdBox').innerHTML=[...$('spd').options].map((o,i)=>'<button'+(o.selected?' class="on"':'')+' aria-pressed="'+o.selected+'" aria-label="'+o.text+'" title="Kecepatan: '+o.text+'" onclick="setSpd('+o.value+')"><svg width="'+(12+i*9)+'" height="14" viewBox="0 0 '+(12+i*9)+' 14" aria-hidden="true">'+Array.from({length:i+1},(_,n)=>'<path d="M'+(n*9+1)+' 1l10 6-10 6z" fill="currentColor"/>').join('')+'</svg></button>').join('');
+}
+function setSpd(v){$('spd').value=v;renderSpd();scheduleBot();toast('Kecepatan: '+$('spd').selectedOptions[0].text)}
 $('board-scroll').addEventListener('wheel',e=>{
   if(!e.ctrlKey)return; // plain wheel / two-finger swipe scrolls; Ctrl+wheel and touchpad pinch (sends ctrlKey) zoom
   e.preventDefault();const sr=$('board-scroll').getBoundingClientRect();
@@ -1515,8 +1617,7 @@ $('board-scroll').addEventListener('wheel',e=>{
 // drag to pan while zoomed
 {
   const sc=$('board-scroll');let drag=null;
-  // e.target===sc means the press hit the scrollbar: leave it to the browser
-  sc.addEventListener('pointerdown',e=>{dragged=false;if(zoom<=1||e.target===sc||e.button!==0||e.pointerType=='touch')return;drag={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};dragged=false});
+  sc.addEventListener('pointerdown',e=>{dragged=false;if(zoom<=1||e.button!==0||e.pointerType=='touch')return;drag={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};dragged=false});
   addEventListener('pointermove',e=>{
     if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.abs(dx)+Math.abs(dy)>4){dragged=true;sc.classList.add('dragging')}
@@ -1526,16 +1627,16 @@ $('board-scroll').addEventListener('wheel',e=>{
 }
 
 document.onkeydown=e=>{
-  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.code!='Escape')return;
   // with a dialog open, keys must not drive the game; Esc closes dialogs that can be closed
-  const open=[...document.querySelectorAll('.modal-bg:not([hidden])')];
-  if(open.length){if(e.code=='Escape')open.filter(m=>!['aucModal','askModal','over'].includes(m.id)).forEach(m=>m.hidden=true);return}
+  const top=openModals().pop();
+  if(top){if(e.code=='Escape')(top.querySelector('.back')||{menuModal:$('closeMenu'),sureModal:$('sureNo')}[top.id])?.click();return}
   if(peek){if(e.code=='Escape'){peek=false;draw()}return}
   if(e.code=='Space'){e.preventDefault();if(!$('roll').disabled)roll();else if(!$('buy').disabled)primaryAct()}
   else if(e.code=='Escape'&&!$('skip').disabled){e.preventDefault();skipPhase()}
 };
 
-applyCfg();
+applyCfg();renderSpd();
 Promise.all([...document.fonts].map(f=>f.load())).then(()=>draw()); // text is measured to fit its tile, so redraw once the fonts are in
 if(loadState()){
   draw();scheduleBot();toast('Permainan sebelumnya dipulihkan');
