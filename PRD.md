@@ -18,15 +18,15 @@ Game dianggap berhasil jika satu pertandingan:
 ## 2. Batasan
 
 - Perangkat: **tablet dan PC/laptop saja**.
-- Pemakaian pribadi. Kode hanya disimpan di repositori GitHub privat milik Haamid.
-- Tetap satu file, `Monopoli Segi Enam.html`, yang dibuka langsung di browser, tanpa server dan akun.
+- Untuk dimainkan Haamid sendiri. Kode disimpan di repositori GitHub milik Haamid, dan game dibuka lewat GitHub Pages. Repositori dan alamat game bersifat publik.
+- Tetap satu file, `Monopoli Segi Enam.html`, yang bisa dibuka langsung di browser, tanpa server dan akun. `index.html` hanya mengarahkan alamat GitHub Pages ke file itu.
 - Tanpa internet, semua aturan dan font tetap sama. Hanya animasi yang berkurang.
 - Permainan tersimpan di browser yang dipakai. Membuka game di browser atau perangkat lain berarti mulai dari awal.
 
 ## 3. Di luar cakupan
 
 - HP.
-- Penerbitan dalam bentuk apa pun, termasuk Play Store, App Store, dan situs publik.
+- Penerbitan ke Play Store, App Store, dan toko aplikasi lain.
 - Main online dari perangkat masing-masing.
 - Peran pemain, gadai, tebus, tebus paksa, dan tukar.
 
