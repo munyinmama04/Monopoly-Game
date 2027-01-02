@@ -92,17 +92,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #buy,.ask .main{display:flex;justify-content:space-between;align-items:center}
 #dice{display:flex;gap:calc(12*var(--u))}
 #dice[hidden]{display:none}
-.die{
-  width:calc(50*var(--u));height:calc(50*var(--u));border-radius:calc(10*var(--u));
-  display:grid;place-items:center;font:400 calc(28*var(--u)) var(--display);background:var(--bone);color:var(--ink);
-}
-:root[data-theme="light"] .die{background:var(--ink);color:var(--bone)}
-#dice.dbl .die{background:var(--accent);color:var(--accent-fg)}
-#dice.pop .die:first-child{animation:popL .42s cubic-bezier(.2,.9,.3,1.2)}
-#dice.pop .die:last-child{animation:popR .42s cubic-bezier(.2,.9,.3,1.2)}
-@keyframes popL{0%{transform:rotate(-180deg) scale(.35)}100%{transform:none}}
-@keyframes popR{0%{transform:rotate(180deg) scale(.35)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){#dice.pop .die,.modal-bg,.modal,#board .float-txt{animation:none!important}}
+.die{--d:var(--bone);--n:var(--ink);width:calc(84*var(--u));height:calc(84*var(--u));filter:drop-shadow(0 calc(4*var(--u)) calc(4*var(--u)) rgba(0,0,0,.35))}
+#play:has(#jail:enabled) .die{width:calc(54*var(--u));height:calc(54*var(--u))} /* the jail button needs the room */
+.die svg{display:block;width:100%;height:100%;overflow:visible}
+.die polygon{stroke:var(--n);stroke-width:2;stroke-linejoin:round}
+.die text{font:400 64px var(--display);text-anchor:middle;fill:var(--n)}
+:root[data-theme="light"] .die{--d:var(--ink);--n:var(--bone)}
+#dice.dbl .die{--d:var(--accent);--n:var(--accent-fg)}
+@media (prefers-reduced-motion:reduce){.modal-bg,.modal,#board .float-txt{animation:none!important}}
 .kv{display:grid;grid-template-columns:auto auto;gap:1px 14px;width:calc(270*var(--u));line-height:1.25}
 .kv span:nth-child(odd){color:var(--muted);text-align:left}
 .kv span:nth-child(even){font-weight:700;text-align:right}
@@ -228,7 +225,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #cardPop{
-  position:fixed;left:0;right:0;top:calc(50% - 110*var(--u));margin:auto;width:calc(270*var(--u));z-index:11;overflow:hidden;text-align:center;
+  position:fixed;left:0;right:0;top:calc(50% - 110*var(--u));margin:auto;width:calc(310*var(--u));z-index:11;overflow:hidden;text-align:center;
   background:var(--motif) var(--bone);color:var(--ink);border:4px solid var(--c);border-radius:14px;pointer-events:none;opacity:0;
 }
 #cardPop.show{opacity:1}
@@ -364,7 +361,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
     <div id="play">
       <div id="ev"></div>
       <div id="turn-badge"></div>
-      <div id="dice"><span class="die">?</span><span class="die">?</span></div>
+      <div id="dice" role="img"><span class="die"></span><span class="die"></span></div>
       <div id="msg"></div>
       <div class="acts">
         <button class="main" id="roll">Lempar Dadu</button>
@@ -508,25 +505,23 @@ const GRP_COL=['#9c3b2c','#d98a32','#6f7d3c','#2b7a78','#3f6c8e','#7a4a63','#c97
 const MAXLV=5;
 // every tunable game variable; edited in the ⚙ Pengaturan modal, stored under CFG_KEY
 const DEF={
-  startCash:1500,salary:1000,bankPerPlayer:5000,taxPct:12,rentPct:50,monoMult:2,
+  startCash:2000,salary:1000,bankPerPlayer:5000,taxPct:12,rentPct:50,monoMult:2,
   aucStartPct:80,aucStep:50,aucFeePct:25,
   cityPrice:150,cityStep:30,spPrice:[280,310,370,400],
-  bm:[1.2,1.3,1.4,1.65],tri:24,pent:8,trRent:[80,220],coRent:[70,200],
-  diceSides:8,doublesToJail:3,jailCost:500,jailTurns:3,
+  bm:[1.2,1.3,1.4,1.65],tri:40,pent:15,trRent:[80,220],coRent:[70,200],
+  doublesToJail:3,jailCost:500,jailTurns:3,
   casinoBet:200,casinoWin:5,courseCost:150,courseBonus:200,travelCost:100,
   targetBase:3000,targetPerPlayer:1000,lastRound:10,lastRentPct:100,eventEvery:5,eventLen:2,
   boomPct:25,discountPct:20,stimulus:250,
-  stepMs:150,botStepMs:90,diceMs:400,boardStyle:'hex',
+  stepMs:150,botStepMs:90,diceMs:800,boardStyle:'hex',
   // 30 provincial capitals, cheapest first, by the 2025 living cost (KHL, Kemnaker) of their province
   city:['Kupang','Mamuju','Palembang','Gorontalo','Mataram','Semarang','Palu','Surabaya','Medan','Kendari','Banda Aceh','Makassar','Bengkulu','Manado','Jambi',
     'Padang','Pontianak','Banjarbaru','Bandung','Pekanbaru','Ambon','Serang','Sofifi','Yogyakarta','Manokwari','Denpasar','Jayapura','Merauke','Samarinda','Jakarta'],
   spName:['PLTS Surya','Stasiun','PLTU Bara','Tol Lingkar'],
   corner:['START','Mengunjungi Penjara','Kasino','Penjara (Masuk)','Kursus','Keliling Kota'],
   cornerShort:['Start','Jenguk','Kasino','Penjara','Kursus','Wisata'],
-  danaName:'Dana',kesName:'Peluang',ver:2, // ver: see loadCfg
-  lvName:['Kost','Rumah','Apartemen','Hotel','Resort'],
-  danaMoney:[50,75,100,150,200,250,300,400,500],kesMoney:[100,200,300,-100,-150,-200,-300,150,-50],
-  kesFwd:[2,4,6,9],kesBack:[2,4,6]
+  ver:3, // see loadCfg
+  lvName:['Kost','Rumah','Apartemen','Hotel','Resort']
 };
 // [section, tab, fields]; field = [key, label, min, max] — for text fields max = max length; DEC keys keep decimals
 const CFG_UI=[
@@ -542,27 +537,23 @@ const CFG_UI=[
     ['bm','Biaya bangun per tingkat (x harga tanah)',0,50],
     ['trRent','Sewa transport (punya 1 / 2)',0,1e6],['coRent','Sewa utilitas (punya 1 / 2)',0,1e6],
     ['tri','Kuota balok bangunan *',0,9999],['pent','Kuota mahkota resort *',0,9999]]],
-  ['Aturan, Dadu & Sudut','Aturan',[
-    ['diceSides','Jumlah sisi dadu (2 dadu)',2,20],['doublesToJail','Kembar berturut-turut → penjara',2,20],
+  ['Aturan & Sudut','Aturan',[
+    ['doublesToJail','Kembar berturut-turut → penjara',2,20],
     ['jailCost','Biaya keluar penjara',0,1e6],['jailTurns','Maks. giliran di penjara',1,20],
-    ['casinoBet','Taruhan kasino',0,1e6],['casinoWin','Kasino menang jika dadu ≥',1,20],
+    ['casinoBet','Taruhan kasino',0,1e6],['casinoWin','Kasino menang jika dadu ≥',1,8],
     ['courseCost','Biaya kursus',0,1e6],['courseBonus','Bonus gaji dari kursus',0,1e6],['travelCost','Biaya wisata',0,1e6],
     ['targetBase','Target menang: dasar',0,1e8],['targetPerPlayer','Target menang: + per pemain',0,1e8],
-    ['lastRound','Bertahan: gaji sampai putaran',0,999],['lastRentPct','Bertahan: sewa naik tiap putaran (%)',0,1000],
+    ['lastRound','Bertahan: sewa naik setelah putaran',0,999],['lastRentPct','Bertahan: sewa naik tiap putaran (%)',0,1000],
     ['eventEvery','Event global tiap N putaran',1,999],['eventLen','Durasi event (putaran)',1,999]]],
   ['Event','Aturan',[
     ['boomPct','Event Booming: sewa + (%)',0,500],['discountPct','Event Diskon: bangun − (%)',0,100],['stimulus','Event Stimulus: START +',0,1e6]]],
   ['Tampilan & Animasi','Tampilan',[
     ['boardStyle','Gaya papan',0,0,[['hex','Sarang lebah (petak segi enam)'],['classic','Klasik (petak trapesium)']]],
     ['stepMs','Langkah pion pemain (ms/petak)',30,1500],['botStepMs','Langkah pion bot (ms/petak)',20,1500],['diceMs','Durasi kocok dadu (ms, 0=mati)',0,3000]]],
-  ['Kartu (0 = kartu tidak dipakai)','Kartu',[
-    ['danaMoney','Dana: nominal (tiap angka jadi kartu Terima & Bayar)',0,1e6],
-    ['kesMoney','Peluang: uang (+terima / −bayar)',-1e6,1e6],
-    ['kesFwd','Peluang: maju N petak',0,47],['kesBack','Peluang: mundur N petak',0,47]]],
   ['Nama','Nama',[
     ['spName','Nama utilitas / transport',1,24],
     ['corner','Nama petak sudut',1,28],['cornerShort','Label petak sudut di papan',1,9],
-    ['danaName','Nama kartu Dana',1,18],['kesName','Nama kartu Peluang',1,18],['lvName','Nama tingkat bangunan',1,16]]]
+    ['lvName','Nama tingkat bangunan',1,16]]]
 ];
 const DEC=['bm','monoMult'],CFG_KEY='monopoli_hex_cfg';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -572,7 +563,7 @@ function loadCfg(){
     const s=JSON.parse(localStorage.getItem(CFG_KEY))||{};
     // settings saved by an older version: numbers the player never changed move to the new defaults
     if(!s.city)for(const [k,v] of Object.entries({bankPerPlayer:[3500],rentPct:[20],aucStartPct:[50],tri:[36,12],pent:[12,4]}))if(v.includes(s[k]))delete s[k];
-    if(!s.ver){if(s.danaName=='Dana Umum')delete s.danaName;if(s.kesName=='Kesempatan')delete s.kesName}
+    if(!(s.ver>=3)){for(const [k,v] of Object.entries({startCash:1500,tri:24,pent:8,diceMs:400}))if(s[k]==v)delete s[k];if(s.casinoWin>8)delete s.casinoWin;delete s.ver}
     for(const k in c)if(typeof s[k]==typeof c[k]&&(!Array.isArray(c[k])||(Array.isArray(s[k])&&s[k].length==c[k].length)))c[k]=s[k];
   }catch{}
   return c;
@@ -581,7 +572,7 @@ let C=loadCfg(),BM,LN;
 const VB=[28,43,944,834],HS=32; // SVG viewBox; hexagon tile size
 const EVENTS=['boom','discount','taxfree','stimulus'];
 const evName=id=>({boom:'Booming Properti: Sewa +'+C.boomPct+'%',discount:'Diskon Konstruksi: Biaya bangun -'+C.discountPct+'%',taxfree:'Bebas Pajak: Pajak Properti 0%',stimulus:'Stimulus Bank: Gaji START +'+C.stimulus})[id];
-// 'last' mode has no target: after round C.lastRound salaries stop and rents climb every round until one player is left
+// 'last' mode has no target: after round C.lastRound rents climb every round until one player is left
 const target=()=>S.winMode=='last'?Infinity:C.targetBase+C.targetPerPlayer*P;
 const lateRounds=()=>S.winMode=='last'?Math.max(0,S.round-C.lastRound):0;
 let peek=false,lastKey=''; // peek: the certificate of tile `sel` is open in the middle of the board
@@ -590,8 +581,8 @@ const CX=500,CY=460,R_OUT=440,R_IN=276,PAD0=0.14,SAVE_KEY='monopoli_hex_v5';
 let S,N=9,T=48,P=6,tiles,botTimer=null,toastTimer=null,sel=0,zoom=1,auc=null,sfxOn=true,actx=null,customCfg=[],shown={},cashT={},lastTurn=-1,dragged=false,followOn=true,followPos=-1;
 const $=id=>document.getElementById(id);
 // null = no GSAP (offline) or user prefers reduced motion: game falls back to instant updates
-const G=matchMedia('(prefers-reduced-motion: reduce)').matches?null:(window.gsap||null);
-const die=()=>1+Math.floor(Math.random()*C.diceSides);
+const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches,G=CALM?null:(window.gsap||null);
+const die=()=>1+Math.floor(Math.random()*8);
 const isBot=k=>S.mode==='auto'||(S.mode==='p1'&&k!==0);
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const fm=n=>Math.round(n).toLocaleString('id-ID');
@@ -604,7 +595,8 @@ const valueOf=t=>Math.round(t.price*(1+BM.slice(2,t.lv+1).reduce((a,b)=>a+b,0)))
 const netWorth=k=>Math.round(S.pl[k].cash+tiles.filter(t=>t.owner==k).reduce((a,t)=>a+valueOf(t),0));
 // a player only takes part (tiles, rent, cards, jail...) after passing START once
 const isActive=k=>S.pl[k].alive&&S.pl[k].laps>0;
-const aucBidders=()=>S.pl.map((_,i)=>i).filter(i=>i!=S.turn&&isActive(i));
+const others=()=>S.pl.map((_,i)=>i).filter(i=>i!=S.turn&&isActive(i));
+const aucBidders=()=>tiles[S.pl[S.turn].pos].type=='prop'?others():[]; // only cities go to auction
 const offerCost=t=>2*valueOf(t);
 const gt=g=>tiles.filter(t=>t.type=='prop'&&t.g==g);
 const grpName=g=>'Grup '+String.fromCharCode(65+g);
@@ -651,25 +643,46 @@ function toast(msg){
 function showCard(ty,txt){
   const el=$('cardPop');
   el.style.setProperty('--c',TILE_BG[ty]);
-  el.firstChild.textContent=ty=='dana'?C.danaName:C.kesName;el.lastChild.textContent=txt;
+  el.firstChild.textContent=CARD_NAME[ty];el.lastChild.textContent=txt;
   clearTimeout(el._t);
-  if(!G){el.classList.add('show');el._t=setTimeout(()=>el.classList.remove('show'),1900);return}
+  if(!G){el.classList.add('show');el._t=setTimeout(()=>el.classList.remove('show'),2600);return}
   if(el._tl)el._tl.kill();
   el._tl=G.timeline()
     .fromTo(el,{opacity:0,rotationY:-90,scale:.8,transformPerspective:700},{opacity:1,rotationY:0,scale:1,duration:.5,ease:'back.out(1.6)'})
-    .to(el,{opacity:0,y:-10,duration:.35},'+=1.3').set(el,{y:0});
+    .to(el,{opacity:0,y:-10,duration:.35},'+=2').set(el,{y:0});
 }
+// an eight-sided die (octahedron) as SVG: value v faces the viewer upright once the spin angle is 0
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(x=>x/Math.hypot(...a));
+// face f shows number f+1, so opposite faces add up to 9 as on a real die; its number stands upright towards the y corner
+const D8=[0,1,2,3,4,5,6,7].map(f=>{
+  const c=[f&4?-1:1,f&2?-1:1,f&1?-1:1],n=unit(c),y=unit(n.map((v,i)=>v*n[1]*c[1]-(i==1?c[1]:0)));
+  return {n,y,x:cross(y,n),v:c.map((s,i)=>[0,1,2].map(j=>i==j?s:0))};
+});
+function dieSvg(v,axis,angle){
+  const front=v>0?v-1:0,F=D8[front],cos=Math.cos(angle),sin=Math.sin(angle);
+  const turn=p=>{const q=[dot(F.x,p),dot(F.y,p),dot(F.n,p)],w=cross(axis,q),d=dot(axis,q)*(1-cos);return q.map((a,i)=>a*cos+w[i]*sin+axis[i]*d)};
+  return '<svg viewBox="-100 -100 200 200" aria-hidden="true">'+D8.map((f,i)=>{
+    const n=turn(f.n);if(n[2]<.02)return ''; // faces away
+    const x=turn(f.x),y=turn(f.y),pts=ptsStr(f.v.map(p=>turn(p).map(a=>a*116))),shade=Math.max(0,.62-.7*dot(n,[-.3,-.5,.81]));
+    return '<polygon points="'+pts+'" fill="var(--d)"/><polygon points="'+pts+'" fill="#7d6a60" fill-opacity="'+shade.toFixed(2)+'"/>'+
+      '<text y="22" transform="matrix('+[x[0],x[1],y[0],y[1],n[0]*67,n[1]*67].map(a=>a.toFixed(3)).join(' ')+')">'+(i==front?v:i+1)+'</text>';
+  }).join('')+'</svg>';
+}
+const SPIN=[unit([1,.55,.3]),unit([.7,-1,-.35])];
+function showDice(a,b,t=0){ // t: what is left of the throw, 1 to 0
+  const e=$('dice');
+  [a,b].forEach((v,i)=>{const d=e.children[i];d.innerHTML=dieSvg(v,SPIN[i],t*t*(13+3*i));d.style.transform='translateY('+(-22*Math.abs(Math.sin(t*t*7))*t).toFixed(1)+'%)'});
+  e.classList.toggle('dbl',!t&&a==b&&a>0);e.setAttribute('aria-label',t?'Dadu dikocok':'Dadu '+a+' dan '+b);
+}
+let throwNo=0;
 function popDice(a,b){
-  const e=$('dice'),dice=e.children,show=(x,y)=>{dice[0].textContent=x;dice[1].textContent=y};
-  const done=()=>{show(a,b);e.classList.toggle('dbl',a==b)};
-  if(!G||C.diceMs<=0){done();e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');return}
-  e.classList.remove('dbl');
-  // a roll can start mid-spin (fast bots, doubles): reset first so the dice always end straight
-  if(e._tl)e._tl.kill();G.set(dice,{rotation:0,y:0,scale:1});
-  e._tl=G.timeline().timeScale(1/pace())
-    .to(dice,{rotation:360,y:-10,duration:C.diceMs/2000,ease:'power1.out',yoyo:true,repeat:1},0)
-    .to({},{duration:C.diceMs/8000,repeat:7,onRepeat:()=>show(die(),die()),onComplete:done},0)
-    .fromTo(dice,{scale:.75},{scale:1,duration:.4,ease:'back.out(3)'});
+  const no=++throwNo,ms=CALM?0:C.diceMs*pace(),t0=performance.now();
+  if(!ms)return showDice(a,b);
+  const frame=now=>{
+    if(no!=throwNo)return; // a newer throw took over (fast bots)
+    const t=Math.min(1,Math.max(0,1-(now-t0)/ms));showDice(a,b,t);if(t)requestAnimationFrame(frame);
+  };
+  frame(t0);
 }
 
 function saveState(){
@@ -756,7 +769,7 @@ function nameTiles(){
   const sp={1:0,2:1,4:2,5:3};
   tiles.forEach(t=>{
     if(t.j==0){t.name=C.corner[t.s];t.label=C.cornerShort[t.s]}
-    else if(t.type=='dana'||t.type=='kes'){t.name=t.type=='dana'?C.danaName:C.kesName;t.label=t.name}
+    else if(t.type=='dana'||t.type=='kes'){t.name=t.label=CARD_NAME[t.type]}
     else if(t.type=='tax'){t.name='Pajak Properti ('+C.taxPct+'%)';t.label='Pajak'}
     else if(t.type=='co'||t.type=='tr'){t.name=C.spName[sp[t.s]];t.price=C.spPrice[sp[t.s]];t.label=t.name}
     else{t.price=C.cityPrice+C.cityStep*t.n;t.name=t.label=C.city[t.n]}
@@ -784,8 +797,8 @@ function init(){
     event:null,eventLeft:0
   };
   S.turn=0;sel=0;
-  $('over').hidden=true;$('dice').innerHTML='<span class="die">?</span><span class="die">?</span>';$('log').innerHTML='';
-  log('Game dimulai: '+P+' pemain, 48 petak (2d'+C.diceSides+'). Urutan: '+S.order.map(k=>pName(k)).join(' → '));
+  $('over').hidden=true;showDice('?','?');$('log').innerHTML='';
+  log('Game dimulai: '+P+' pemain, 48 petak (2d8). Urutan: '+S.order.map(k=>pName(k)).join(' → '));
   saveState();draw();scheduleBot();
 }
 
@@ -804,8 +817,11 @@ function rent(t){
 function rentAs(t,k,lv=Math.max(1,t.lv)){const o=t.owner,l=t.lv;t.owner=k;t.lv=lv;const r=rent(t);t.owner=o;t.lv=l;return r}
 const fullIf=(t,k)=>t.type=='prop'&&gt(t.g).every(x=>x==t||x.owner==k);
 
+// stopping on START: raise any one of your own cities a level for free, also without its whole group
+const upTiles=k=>tiles.filter(t=>t.type=='prop'&&t.owner==k&&t.lv<MAXLV&&(t.lv<4?S.tri>0:S.pent>0));
+
 function canBuild(t,k){
-  if(t.type!='prop'||t.owner!=k||t.lv>=MAXLV||!['roll','build'].includes(S.phase))return false;
+  if(S.dbl||t.type!='prop'||t.owner!=k||t.lv>=MAXLV||!['roll','build'].includes(S.phase))return false;
   const grp=gt(t.g);if(!grp.every(x=>x.owner==k))return false;
   if(t.lv>Math.min(...grp.map(x=>x.lv)))return false;
   return S.pl[k].cash>=bcost(t)&&(t.lv<4?S.tri>0:S.pent>0);
@@ -813,6 +829,7 @@ function canBuild(t,k){
 function buildReason(t,k){
   if(t.type!='prop'||t.owner!=k)return '';
   if(t.lv>=MAXLV)return 'Sudah mencapai tingkat maksimal (Resort).';
+  if(S.dbl)return 'Dadu kembar: lempar lagi dulu sebelum membangun.';
   if(!['roll','build'].includes(S.phase))return 'Selesaikan aksi saat ini sebelum membangun.';
   const grp=gt(t.g);
   if(!grp.every(x=>x.owner==k))return 'Harus menguasai seluruh petak dalam grup.';
@@ -823,10 +840,13 @@ function buildReason(t,k){
   return '';
 }
 
-// The player on turn owes `a` to player `to` (-1 = bank). Returns true when settled at once (paid or bankrupt);
+// The player on turn owes `a` to player `to` (-1 = bank, -2 = shared by all other players). Returns true when settled at once (paid or bankrupt);
 // otherwise the 'debt' phase waits for sellTile(). `walk` = steps still to move afterwards (jail fee).
 function due(a,to,walk=0){S.debt={a,to,walk};S.phase='debt';return settle()}
-function payTo(to,a){if(to>=0){S.pl[to].cash+=a;S.pl[to].rentEarned+=a;S.pl[S.turn].rentPaid+=a}else S.bank+=a}
+function payTo(to,a){
+  if(to==-2){const o=others(),x=Math.floor(a/o.length);o.forEach(i=>S.pl[i].cash+=x);S.bank+=a-x*o.length}
+  else if(to>=0){S.pl[to].cash+=a;S.pl[to].rentEarned+=a;S.pl[S.turn].rentPaid+=a}else S.bank+=a
+}
 function settle(){
   const k=S.turn,p=S.pl[k],{a,to}=S.debt;
   if(p.cash<a&&tiles.some(t=>t.owner==k))return false;
@@ -853,7 +873,7 @@ function sellTile(i){
 
 function giveStartSalary(k,exact){
   const p=S.pl[k],s=C.salary+p.bonusSalary+(S.event=='stimulus'?C.stimulus:0);
-  const none=lateRounds()?'gaji sudah berhenti':S.tour?'tanpa gaji karena '+C.corner[5]:'';
+  const none=S.tour?'tanpa gaji karena '+C.corner[5]:'';
   // all or nothing: the bank must hold a base salary for every player still in the game
   const ok=!none&&S.bank>=Math.max(s,C.salary*S.pl.filter(x=>x.alive).length);
   if(ok){p.cash+=s;S.bank-=s;playSfx('cash');floatText(0,'+'+s,'#4ca676')}
@@ -888,43 +908,85 @@ function toJail(k){
   p.pos=N-1;p.jail=true;p.jailT=0;p.jailCount++;S.extra=false;playSfx('bad');toast(pName(k)+' masuk Penjara!');
 }
 
-function cards(ty){
-  const c=[],m=v=>{if(v)c.push([(v>0?'Terima ':'Bayar ')+Math.abs(v),'m',v])};
-  if(ty=='dana'){C.danaMoney.forEach(v=>{m(v);m(-v)});c.push(['Kartu Bebas dari Penjara','fj',1])}
-  else{
-    C.kesMoney.forEach(m);
-    C.kesFwd.forEach(v=>v&&c.push(['Maju '+v+' petak','f',v]));
-    C.kesBack.forEach(v=>v&&c.push(['Mundur '+v+' petak','f',-v]));
-    c.push(['Maju ke START','g',0],['Pergi ke Kasino','g',2*(N-1)],['Pergi ke Kursus','g',4*(N-1)],['Pergi berwisata','g',5*(N-1)],['Masuk Penjara','j'],['Kartu Bebas dari Penjara','fj',1]);
-  }
-  for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
-  return c;
-}
+// the two fixed decks: the 16 classic cards each plus 4 of our own. Classic amounts x2.5 (as city prices are), rounded to 50.
+// [text, action, value]: m = money (+ from, - to the bank), e = the same with every other player, r = pay per balok and per mahkota,
+// g = go forward to tile, n = to the nearest tile of a type at twice the rent, f = steps, j = jail, fj = jail pass
+const CARD_NAME={dana:'Dana',kes:'Peluang'};
+const CARDS={dana:[
+  ['Maju ke ','g',0],
+  ['Bank salah hitung. Terima 500','m',500],
+  ['Biaya dokter. Bayar 150','m',-150],
+  ['Hasil jual saham. Terima 150','m',150],
+  ['Kartu Bebas dari Penjara','fj'],
+  ['Masuk Penjara','j'],
+  ['Tabungan liburan cair. Terima 250','m',250],
+  ['Pengembalian pajak. Terima 50','m',50],
+  ['Kamu ulang tahun. Terima 50 dari tiap pemain','e',50],
+  ['Asuransi jiwa cair. Terima 250','m',250],
+  ['Biaya rumah sakit. Bayar 250','m',-250],
+  ['Biaya sekolah. Bayar 150','m',-150],
+  ['Honor konsultan. Terima 50','m',50],
+  ['Perbaikan jalan. Bayar 100 tiap balok dan 300 tiap mahkota','r',[100,300]],
+  ['Juara dua kontes kecantikan. Terima 50','m',50],
+  ['Kamu mendapat warisan. Terima 250','m',250],
+  ['Kamu menang arisan. Terima 100 dari tiap pemain','e',100],
+  ['Juara lomba 17 Agustus. Terima 100','m',100],
+  ['Servis kendaraan. Bayar 100','m',-100],
+  ['Iuran kebersihan. Bayar 50','m',-50]
+],kes:[
+  ['Maju ke ','g',0],['Maju ke ','g',30],['Maju ke ','g',21],
+  ['Maju ke perusahaan terdekat. Jika milik lawan, bayar sewa 2x','n','co'],
+  ['Maju ke transportasi terdekat. Jika milik lawan, bayar sewa 2x','n','tr'],
+  ['Maju ke transportasi terdekat. Jika milik lawan, bayar sewa 2x','n','tr'],
+  ['Bank membagi dividen. Terima 150','m',150],
+  ['Kartu Bebas dari Penjara','fj'],
+  ['Mundur 3 petak','f',-3],
+  ['Masuk Penjara','j'],
+  ['Renovasi semua bangunan. Bayar 50 tiap balok dan 250 tiap mahkota','r',[50,250]],
+  ['Denda mengebut. Bayar 50','m',-50],
+  ['Maju ke ','g',20],['Maju ke ','g',47],
+  ['Kamu terpilih jadi Ketua Dewan. Bayar 100 ke tiap pemain','e',-100],
+  ['Pinjaman bangunanmu cair. Terima 400','m',400],
+  ['Maju ke ','g',16],['Maju ke ','g',32],['Maju ke ','g',40],
+  ['Menang teka-teki silang. Terima 250','m',250]
+]};
 function drawCard(ty,k,depth){
-  if(!S.decks[ty].length)S.decks[ty]=cards(ty);
-  const card=S.decks[ty].pop(),label=(ty=='dana'?C.danaName:C.kesName)+': '+card[0];
-  log('<b>'+pName(k)+'</b> dapat '+label);showCard(ty,card[0]);
-  const act=card[1],val=card[2];
-  if(act=='m'){
-    if(val>0){const got=Math.min(val,Math.max(0,S.bank));if(got>0){S.pl[k].cash+=got;S.bank-=got;playSfx('cash');floatText(S.pl[k].pos,'+'+got,'#4ca676')}}
-    else{playSfx('bad');floatText(S.pl[k].pos,val,'#d15b5b');due(-val,-1)}
-  }else if(act=='fj'){S.pl[k].freeJail++;playSfx('cash')}
-  else if(act=='f'){if(val>0)advanceImmediate(k,val);else S.pl[k].pos=(S.pl[k].pos+val+T)%T;land(k,depth+1)}
-  else if(act=='g'){const dist=(val-S.pl[k].pos+T)%T;if(dist>0)advanceImmediate(k,dist);land(k,depth+1)}
-  else if(act=='j'){toJail(k)}
+  // a deck holds card numbers; empty, or saved by an older version with other cards: shuffle a new one
+  if(typeof S.decks[ty][0]!='number'){
+    const d=S.decks[ty]=CARDS[ty].map((_,i)=>i);
+    for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  }
+  const p=S.pl[k],[text,act,val]=CARDS[ty][S.decks[ty].pop()],txt=act=='g'?text+tiles[val].name:text;
+  log('<b>'+pName(k)+'</b> dapat '+CARD_NAME[ty]+': '+txt);showCard(ty,txt);
+  const get=a=>{if(a>0){p.cash+=a;playSfx('cash');floatText(p.pos,'+'+a,'#4ca676')}};
+  const pay=(a,to)=>{if(a>0){playSfx('bad');floatText(p.pos,'-'+a,'#d15b5b');due(a,to)}};
+  const go=(i,times)=>{advanceImmediate(k,(i-p.pos+T)%T);land(k,depth+1,times)};
+  if(act=='m'){if(val>0){const a=Math.min(val,S.bank);S.bank-=a;get(a)}else pay(-val,-1)}
+  else if(act=='e'){
+    const o=others();
+    if(val>0)get(o.reduce((sum,i)=>{const a=Math.min(val,S.pl[i].cash);S.pl[i].cash-=a;return sum+a},0)); // a player short of cash gives what they have
+    else pay(-val*o.length,-2);
+  }else if(act=='r')pay(tiles.reduce((a,t)=>a+(t.owner!=k||t.type!='prop'?0:t.lv==MAXLV?val[1]:(t.lv-1)*val[0]),0),-1);
+  else if(act=='g')go(val);
+  else if(act=='n')go([...tiles.slice(p.pos),...tiles].find(t=>t.type==val).i,2);
+  else if(act=='f'){if(val>0)advanceImmediate(k,val);else p.pos=(p.pos+val+T)%T;land(k,depth+1)}
+  else if(act=='fj'){p.freeJail++;playSfx('cash')}
+  else toJail(k);
 }
 
-function land(k,depth=0){
+function land(k,depth=0,times=1){ // times: a card can double the rent here
   const p=S.pl[k],t=tiles[p.pos];if(!p.alive)return;
   sel=t.i;
   if(!p.laps){toast('Putaran pertama: belum ada aksi');return} // first lap: only roll and walk
+  if(S.dbl){log(pName(k)+' kembar: tidak ada aksi di '+t.name);toast('Dadu kembar: tidak ada aksi di petak ini');return} // doubles: nothing to buy, offer or pay
   if(t.price){
     if(t.owner<0){S.phase='buy';return}
     else if(t.owner!=k){
-      const r=rent(t);log(pName(k)+' bayar sewa '+r+' ke '+pName(t.owner));toast('Sewa -'+r+' ke '+pName(t.owner));
+      const r=times*rent(t);log(pName(k)+' bayar sewa '+r+' ke '+pName(t.owner));toast('Sewa -'+r+' ke '+pName(t.owner));
       playSfx('bad');floatText(t.i,'-'+r,'#d15b5b');due(r,t.owner);
     }
-  }else if(t.type=='gojail'){log(pName(k)+' masuk penjara');toJail(k)}
+  }else if(t.type=='start'){if(upTiles(k).length)S.phase='upgrade'}
+  else if(t.type=='gojail'){log(pName(k)+' masuk penjara');toJail(k)}
   else if(t.type=='tax'){
     if(S.event=='taxfree'){log(pName(k)+' bebas pajak');toast('Bebas Pajak!');return}
     const tot=Math.round(tiles.filter(x=>x.owner==k).reduce((a,x)=>a+valueOf(x),0)*C.taxPct/100);
@@ -932,13 +994,13 @@ function land(k,depth=0){
     else{log(pName(k)+' bayar pajak '+C.taxPct+'% = '+tot);toast('Pajak -'+tot);playSfx('bad');floatText(t.i,'-'+tot,'#d15b5b');due(tot,-1)}
   }else if((t.type=='dana'||t.type=='kes')&&depth<2){drawCard(t.type,k,depth)}
   else if(t.type=='kasino'&&p.cash>=C.casinoBet){S.phase='casino'}
-  else if(t.type=='kursus'&&p.cash>=C.courseCost&&!lateRounds()){S.phase='course'}
+  else if(t.type=='kursus'&&p.cash>=C.courseCost){S.phase='course'}
   else if(t.type=='wisata'&&p.cash>=C.travelCost){S.phase='travel'}
 }
 
 function roll(){
   if(S.over||S.phase!='roll'||S.anim||auc)return;
-  const k=S.turn,p=S.pl[k],a=die(),b=die(),d=a+b,dbl=a==b,w=pName(k);let fee=false;
+  const k=S.turn,p=S.pl[k],a=die(),b=die(),d=a+b,dbl=S.dbl=a==b,w=pName(k);let fee=false; // S.dbl: the last throw was a double, until the next throw or turn
   S.lastFrom=p.pos;popDice(a,b);playSfx('dice');
   if(p.jail){
     S.extra=false;
@@ -958,13 +1020,13 @@ function roll(){
     if(!p.alive)return endTurn();
   }
   // let the dice finish shuffling before the token moves (skipped for fast bots)
-  moveAnimate(k,d,G&&C.diceMs>0?C.diceMs*pace()+50:0);
+  moveAnimate(k,d,!CALM&&C.diceMs>0?C.diceMs*pace()+50:0);
 }
 function afterLand(k){
   const p=S.pl[k],t=tiles[p.pos];
   if(S.phase=='roll'&&p.alive&&t.owner>=0){
     if(t.owner==k){if(canBuild(t,k))S.phase='build'}
-    else if(isActive(k)&&p.cash>=offerCost(t))S.phase='offer';
+    else if(!S.dbl&&isActive(k)&&p.cash>=offerCost(t))S.phase='offer';
   }
   if(S.phase=='roll')endTurn();else{saveState();draw();scheduleBot()}
 }
@@ -1101,12 +1163,12 @@ function endTurn(){
   if(alive.length==1){S.over=true;log('<b>Pemenang: '+pName(alive[0])+'!</b>');saveState();draw();showWin(alive[0]);return}
   const p=S.pl[S.turn];
   if(S.extra&&p.alive){S.extra=false;log(pName(S.turn)+' lempar lagi (kembar)');saveState();draw();scheduleBot();return}
-  S.extra=false;S.c20=0;
+  S.extra=S.dbl=false;S.c20=0;
   do{
     S.ti=(S.ti+1)%P;
     if(S.ti==0){
       S.round++;S.pl.forEach((pl,idx)=>pl.history.push(pl.alive?netWorth(idx):0));
-      if(lateRounds()==1){log('<b>Gaji START berhenti.</b> Sewa naik '+C.lastRentPct+'% tiap putaran');toast('Gaji berhenti, sewa mulai naik!')}
+      if(lateRounds()==1){log('<b>Sewa mulai naik</b> '+C.lastRentPct+'% tiap putaran');toast('Sewa mulai naik '+C.lastRentPct+'% tiap putaran!')}
       if(S.eventLeft>0){S.eventLeft--;if(S.eventLeft==0)S.event=null}
       if(S.round%C.eventEvery==0){
         const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
@@ -1122,17 +1184,17 @@ function upCost(t,n){
 }
 function canUp(t,k,n){
   if(n==1)return canBuild(t,k);
-  if(t.type!='prop'||t.owner!=k||t.lv+n>4||!['roll','build'].includes(S.phase))return false;
+  if(S.dbl||t.type!='prop'||t.owner!=k||t.lv+n>4||!['roll','build'].includes(S.phase))return false;
   const grp=gt(t.g);if(!grp.every(x=>x.owner==k))return false;
   if(t.lv>Math.min(...grp.map(x=>x.lv)))return false;
   return S.pl[k].cash>=upCost(t,n)&&S.tri>=n;
 }
 function build(i,n=1){
-  const t=tiles[i],k=S.turn;if(!canUp(t,k,n))return;
-  const c=upCost(t,n);S.pl[k].cash-=c;S.bank+=c;
+  const t=tiles[i],k=S.turn;if(S.phase=='upgrade'?n>1||!upTiles(k).includes(t):!canUp(t,k,n))return;
+  const c=S.phase=='upgrade'?0:upCost(t,n);S.pl[k].cash-=c;S.bank+=c;
   for(let m=0;m<n;m++){t.lv++;if(t.lv<5)S.tri--;else{S.tri+=3;S.pent--}}
   playSfx('cash');floatText(t.i,'Lv '+t.lv,'#4ca676');log(pName(k)+' membangun '+LN[t.lv]+' di '+t.name);
-  if(S.phase=='build')endTurn();else{saveState();draw()}
+  if(S.phase!='roll')endTurn();else{saveState();draw()}
 }
 
 function scheduleBot(){clearTimeout(botTimer);if(S.over||S.anim||auc||!isBot(S.turn))return;botTimer=setTimeout(step,+$('spd').value)}
@@ -1148,12 +1210,13 @@ function step(){
   if(S.phase=='offer'){t.type=='prop'&&gt(t.g).some(x=>x.owner==k)&&p.cash>=offerCost(t)+500?doOffer():endTurn();return}
   if(S.phase=='answer')return; // waiting for a human owner
   if(S.phase=='build'){p.cash>=bcost(t)+250?build(t.i,1):endTurn();return}
+  if(S.phase=='upgrade'){build(upTiles(k).sort((a,b)=>bcost(b)-bcost(a))[0].i);return}
   if(S.phase=='casino'){p.cash>=C.casinoBet*3?doCasino():endTurn();return}
   if(S.phase=='course'){p.cash>=C.courseCost+350?doCourse():endTurn();return}
   if(S.phase=='travel'){
-    // passing START on a trip forfeits the salary: worth it only to complete a group, or once salaries have stopped
+    // passing START on a trip forfeits the salary: worth it only to complete a group
     const go=tiles.filter(x=>x.type=='prop'&&x.owner<0&&p.cash>=x.price+C.travelCost+150&&gt(x.g).some(y=>y.owner==k));
-    const cand=go.find(x=>fullIf(x,k))||go.find(x=>x.i>p.pos||lateRounds());
+    const cand=go.find(x=>fullIf(x,k))||go.find(x=>x.i>p.pos);
     if(cand){travelTo(cand.i);return}
     endTurn();return;
   }
@@ -1324,7 +1387,7 @@ function draw(){
 
   $('stRound').innerHTML='Putaran<b>'+S.round+'</b>';
   $('stBank').innerHTML='Kas bank<b>'+fm(S.bank)+'</b>';
-  $('stTarget').innerHTML=S.winMode!='last'?'Target<b>'+fm(tg)+'</b>':lateRounds()?'Sewa<b>+'+fm(lateRounds()*C.lastRentPct)+'%</b>':'Gaji sampai<b>Putaran '+C.lastRound+'</b>';
+  $('stTarget').innerHTML=S.winMode!='last'?'Target<b>'+fm(tg)+'</b>':lateRounds()?'Sewa<b>+'+fm(lateRounds()*C.lastRentPct)+'%</b>':'Sewa naik setelah<b>Putaran '+C.lastRound+'</b>';
   $('ev').textContent=S.event?evName(S.event)+' ('+S.eventLeft+' putaran)':'';
   $('hud').innerHTML='<span>Mode</span><b>'+{manual:'Semua pemain manusia',p1:'Pemain 1 lawan bot',auto:'Semua bot'}[S.mode]+'</b><span>Sisa balok dan mahkota</span><b>'+S.tri+' dan '+S.pent+'</b>';
 
@@ -1351,11 +1414,12 @@ function draw(){
   if(followOn&&zoom>1&&followPos!==cur.pos){followPos=cur.pos;focusTile(cur.pos,true)}
 
   const msgs={
-    roll:cur.jail?'Di penjara ('+cur.jailT+'/'+C.jailTurns+'). Lempar kembar atau bayar.':cur.laps?'':'Putaran pertama: belum ada aksi',
+    roll:cur.jail?'Di penjara ('+cur.jailT+'/'+C.jailTurns+'). Lempar kembar atau bayar.':cur.laps?(S.dbl?'Angka kembar: lempar lagi':''):'Putaran pertama: belum ada aksi',
     buy:()=>(cur.cash<t.price?'Uang kurang. ':'')+(fullIf(t,S.turn)?'Grup lengkap, sewa jadi ':'Sewa ')+fm(rentAs(t,S.turn)),
     offer:()=>'Milik '+S.pl[t.owner].name+'. Tawar 2x nilainya'+(fullIf(t,S.turn)?', grup jadi lengkap':''),
     answer:()=>'Menunggu jawaban '+S.pl[t.owner].name,
     debt:'Uang kurang. Jual petak untuk membayar.',
+    upgrade:'Berhenti di START: naikkan satu kota gratis',
     build:()=>'Naik ke '+LN[t.lv+1]+', sewa jadi '+fm(rentAs(t,S.turn,t.lv+1)),
     casino:'Menang '+fm(C.casinoBet)+' jika dadu '+C.casinoWin+' atau lebih',
     course:'Gaji START bertambah '+fm(C.courseBonus),
@@ -1385,17 +1449,22 @@ function draw(){
 // questions a human must answer before play goes on: which tiles to sell for a debt, or accept/refuse an offer
 function askHead(id,s,t,max=36){$(id).innerHTML=(t?mini(t):'')+s;$(id).style.fontSize='calc('+fit(s,t?286:326,max,'400 100px "Young Serif"').toFixed(1)+'*var(--u))'}
 function renderAsk(){
-  const k=S.turn,p=S.pl[k],t=tiles[p.pos],debt=S.phase=='debt'&&!isBot(k),offer=S.phase=='answer'&&!isBot(t.owner);
-  $('askModal').hidden=!debt&&!offer;$('askModal').classList.toggle('debt',debt);
+  const k=S.turn,p=S.pl[k],t=tiles[p.pos],debt=S.phase=='debt'&&!isBot(k),offer=S.phase=='answer'&&!isBot(t.owner),up=S.phase=='upgrade'&&!isBot(k);
+  $('askModal').hidden=!debt&&!offer&&!up;$('askModal').classList.toggle('debt',debt||up);
   if(debt){
-    const d=S.debt,to=d.to>=0?pName(d.to):'bank';
+    const d=S.debt,taker=d.to>=0?pName(d.to):'bank',to=d.to==-2?'semua pemain lain':taker;
     askHead('askTitle','Uang kurang '+fm(d.a-p.cash));
     const own=tiles.filter(x=>x.owner==k).sort((a,b)=>valueOf(a)-valueOf(b)),short=own.some(x=>valueOf(x)>S.bank);
     $('askBody').innerHTML='<p>'+who(k)+' punya '+fm(p.cash)+', harus bayar <b>'+fm(d.a)+'</b> ke '+to+'</p>'+
       '<div class="sells">'+own.map(x=>{
         const v=valueOf(x),s=(S.bank>=v?'Jual ':'Serahkan ')+fm(v);
         return '<button class="sell-row" aria-label="'+s+', '+x.name+', '+(x.type=='prop'?LN[x.lv]:'')+'" style="--g:'+tileCol(x)+'" onclick="sellTile('+x.i+')">'+tilePic(x)+'<span>'+s+'</span></button>';
-      }).join('')+'</div><div class="note">'+(short?'Kas bank tinggal '+fm(S.bank)+'. Petak yang tidak sanggup dibeli bank diserahkan ke '+to+', dan nilai lebihnya hangus.':'Bangunan di atas petak ikut terjual.')+'</div>';
+      }).join('')+'</div><div class="note">'+(short?'Kas bank tinggal '+fm(S.bank)+'. Petak yang tidak sanggup dibeli bank diserahkan ke '+taker+', dan nilai lebihnya hangus.':'Bangunan di atas petak ikut terjual.')+'</div>';
+  }else if(up){
+    askHead('askTitle','Naikkan satu kota',t);
+    $('askBody').innerHTML='<p>'+who(k)+' berhenti di '+t.name+': gratis satu tingkat</p><div class="sells">'+upTiles(k).map(x=>
+      '<button class="sell-row" aria-label="'+x.name+' menjadi '+LN[x.lv+1]+', gratis" style="--g:'+tileCol(x)+'" onclick="build('+x.i+')">'+tilePic(x)+'<span>'+LN[x.lv+1]+'</span></button>').join('')+
+      '</div><div class="acts"><button onclick="skipPhase()">Lewati</button></div>';
   }else if(offer){
     const c=fm(offerCost(t)),n=[t.lv>1&&LN[t.lv]+' ikut terjual.',fullIf(t,k)&&grpName(t.g)+' milik '+pName(k)+' jadi lengkap.'].filter(Boolean).join(' ');
     askHead('askTitle','Jual '+t.name+'?',t,42);
@@ -1415,7 +1484,7 @@ function info(){
     if(t.type=='prop'&&t.lv<MAXLV)kv.push(['Biaya naik tingkat',fm(bcost(t))]);
     if(t.lv>1)kv.push(['Nilai aset',fm(valueOf(t))]);
     if(mine)note=buildReason(t,S.turn);
-  }else note={start:lateRounds()?'Gaji START sudah berhenti.':'Melewati atau berhenti di START memberi gaji '+fm(C.salary)+' (+bonus) jika kas bank cukup untuk gaji semua pemain.',jail:'Hanya berkunjung, tidak terkena hukuman.',kasino:'Taruhan '+C.casinoBet+' dengan dadu d'+C.diceSides+'. Menang jika hasilnya '+C.casinoWin+' atau lebih.',gojail:'Langsung masuk Penjara.',kursus:'Bayar '+C.courseCost+' untuk menambah gaji START pribadi +'+C.courseBonus+' selamanya.',wisata:'Bayar '+C.travelCost+' untuk terbang ke petak pilihan. Tidak ada gaji jika melewati START.',tax:'Bayar '+C.taxPct+'% dari total nilai properti yang dimiliki.',dana:'Mengambil 1 kartu '+C.danaName+'.',kes:'Mengambil 1 kartu '+C.kesName+'.'}[t.type];
+  }else note={start:'Melewati atau berhenti di START memberi gaji '+fm(C.salary)+' (+bonus) jika kas bank cukup untuk gaji semua pemain. Berhenti tepat di sini: boleh menaikkan satu kotamu gratis.',jail:'Hanya berkunjung, tidak terkena hukuman.',kasino:'Taruhan '+C.casinoBet+' dengan dadu bersisi 8. Menang jika hasilnya '+C.casinoWin+' atau lebih.',gojail:'Langsung masuk Penjara.',kursus:'Bayar '+C.courseCost+' untuk menambah gaji START pribadi +'+C.courseBonus+' selamanya.',wisata:'Bayar '+C.travelCost+' untuk terbang ke petak pilihan. Tidak ada gaji jika melewati START.',tax:'Bayar '+C.taxPct+'% dari total nilai properti yang dimiliki.',dana:'Mengambil 1 kartu Dana.',kes:'Mengambil 1 kartu Peluang.'}[t.type];
   $('info').innerHTML='<div class="deed-name" style="font-size:calc('+fit(t.name,276,32,'400 100px "Young Serif"').toFixed(1)+'*var(--u))">'+mini(t)+t.name+'</div>'+
     (kv.length?'<div class="kv">'+kv.map(x=>'<span>'+x[0]+'</span><span>'+x[1]+'</span>').join('')+'</div>':'')+
     (note?'<div class="note">'+note+'</div>':'')+
@@ -1452,7 +1521,7 @@ function saveLobbyCustom(){
 }
 
 // the tile a setting belongs to, if any: its card takes that tile's colours and icon
-const CFG_TILE={salary:'start',taxPct:'tax',jailCost:'gojail',jailTurns:'gojail',doublesToJail:'gojail',casinoBet:'kasino',casinoWin:'kasino',courseCost:'kursus',courseBonus:'kursus',travelCost:'wisata',danaName:'dana',danaMoney:'dana',kesName:'kes',kesMoney:'kes',kesFwd:'kes',kesBack:'kes'};
+const CFG_TILE={salary:'start',taxPct:'tax',jailCost:'gojail',jailTurns:'gojail',doublesToJail:'gojail',casinoBet:'kasino',casinoWin:'kasino',courseCost:'kursus',courseBonus:'kursus',travelCost:'wisata'};
 const CORNERS=['start','jail','kasino','gojail','kursus','wisata'];
 const cityG=i=>tiles.find(t=>t.type=='prop'&&t.n==i).g,cityCap=(i,p,st)=>grpName(cityG(i))+', harga '+fm(p+st*i);
 function cfgCard(k,i,cap){
@@ -1471,7 +1540,7 @@ function cfgCap(k,i,n){
   if(k=='lvName')return 'Tingkat '+(i+1);
   return i+1;
 }
-const CFG_TABS=['Uang','Kota','Aturan','Kartu','Nama','Tampilan'];
+const CFG_TABS=['Uang','Kota','Aturan','Nama','Tampilan'];
 // all tabs stay in the form, so Simpan reads every field
 function cfgTab(tab){
   $('cfgTabs').innerHTML=CFG_TABS.map(t=>'<button'+(t==tab?' class="on"':'')+' aria-pressed="'+(t==tab)+'" onclick="cfgTab(\''+t+'\');$(\'cfgTabs\').querySelector(\'.on\').focus()">'+t+'</button>').join('');
@@ -1506,10 +1575,12 @@ function readCfg(){
 }
 function renderHelp(){
   $('helpList').innerHTML=
-    '<li><b>Papan Heksagonal 48 Petak & Dadu 2d'+C.diceSides+':</b> Setiap sisi berisi 7 petak jalan + 1 petak sudut (2–8 pemain). 30 petak kota terbagi dalam grup A sampai L, dari '+C.city[0]+' ('+fm(C.cityPrice)+') sampai '+C.city[29]+' ('+fm(C.cityPrice+29*C.cityStep)+').</li>'+
+    '<li><b>Papan Heksagonal 48 Petak & Dua Dadu Bersisi 8:</b> Setiap sisi berisi 7 petak jalan + 1 petak sudut (2–8 pemain). 30 petak kota terbagi dalam grup A sampai L, dari '+C.city[0]+' ('+fm(C.cityPrice)+') sampai '+C.city[29]+' ('+fm(C.cityPrice+29*C.cityStep)+').</li>'+
     '<li><b>Gaji START:</b> '+C.salary+', dibayar penuh hanya jika kas bank cukup untuk gaji semua pemain yang belum bangkrut. Jika tidak, pemain tidak mendapat gaji.</li>'+
+    '<li><b>Berhenti Tepat di START:</b> Boleh menaikkan satu kotamu satu tingkat tanpa bayar, walau grupnya belum lengkap.</li>'+
+    '<li><b>Dadu Kembar:</b> Petak tujuan tidak berpengaruh: tidak ada beli, tawar, bangun, kartu, sewa, pajak, atau denda. Gaji START tetap dibayar. Setelah itu lempar lagi.</li>'+
     '<li><b>Putaran Pertama:</b> Pemain hanya melempar dadu dan berjalan. Semua aksi, seperti beli, sewa, kartu, pajak, dan penjara, baru berlaku setelah ia melewati START satu kali.</li>'+
-    '<li><b>Petak Kosong:</b> Pilih <b>Beli</b>, <b>Lelang</b> untuk pemain lain (mulai '+C.aucStartPct+'% harga, dan kamu mendapat komisi '+C.aucFeePct+'%), atau <b>Lewati</b> tanpa lelang.</li>'+
+    '<li><b>Petak Kosong:</b> Pilih <b>Beli</b>, <b>Lelang</b> kota untuk pemain lain (mulai '+C.aucStartPct+'% harga, dan kamu mendapat komisi '+C.aucFeePct+'%), atau <b>Lewati</b> tanpa lelang. Perusahaan dan transportasi tidak bisa dilelang.</li>'+
     '<li><b>Petak Lawan:</b> Bayar sewa (tanah: '+C.rentPct+'% nilai petak dan bangunannya), lalu boleh <b>Tawar</b> seharga 2x nilai petak dan bangunannya. Pemilik boleh menolak.</li>'+
     '<li><b>Bangun & Bonus Grup:</b> Kuasai 1 grup penuh untuk mendapat <b>sewa '+C.monoMult+'x lipat</b> di semua tingkat bangunan, lalu bangun sebelum melempar dadu atau saat berhenti di petakmu. <b>Bangun +2</b> menaikkan dua tingkat sekaligus (kuota bersama: '+C.tri+' balok, '+C.pent+' mahkota).</li>'+
     '<li><b>Uang Kurang:</b> Pilih petak yang dijual ke bank seharga nilai asetnya. Jika kas bank tidak cukup, petak diserahkan ke penagih. Pemain bangkrut jika petaknya habis dan uangnya masih kurang.</li>'+
@@ -1517,9 +1588,9 @@ function renderHelp(){
     '<li><b>Penjara:</b> Kembar '+C.doublesToJail+'x berturut-turut = masuk penjara. Keluar dengan lempar kembar, bayar '+C.jailCost+', atau otomatis bayar setelah '+C.jailTurns+' giliran.</li>'+
     '<li><b>Event Global & Auto-Save:</b> Setiap '+C.eventEvery+' putaran muncul event ekonomi acak selama '+C.eventLen+' putaran. Progres otomatis tersimpan di browser.</li>'+
     '<li><b>Target Kekayaan:</b> Menang dengan mencapai target (uang + nilai petak), atau jadi pemain terakhir yang belum bangkrut.</li>'+
-    '<li><b>Bertahan Terakhir:</b> Tanpa target. Setelah putaran '+C.lastRound+', gaji START berhenti dan semua sewa naik '+C.lastRentPct+'% tiap putaran, sampai tinggal satu pemain.</li>'+
+    '<li><b>Bertahan Terakhir:</b> Tanpa target. Setelah putaran '+C.lastRound+', semua sewa naik '+C.lastRentPct+'% tiap putaran, sampai tinggal satu pemain. Gaji START tetap dibayar.</li>'+
     '<li><b>Sertifikat Petak:</b> Sentuh petak mana pun untuk melihat pemilik, sewa, dan tombol Bangun.</li>'+
-    '<li><b>Pengaturan:</b> Ubah semua angka, nama petak, sisi dadu, dan kecepatan pion.</li>'+
+    '<li><b>Pengaturan:</b> Ubah semua angka, nama petak, dan kecepatan pion.</li>'+
     '<li><b>Keyboard:</b> Spasi untuk aksi utama, Esc untuk Lewati, Ctrl + roda mouse untuk zoom. Penggeser di kiri papan mengatur ukuran peta (50–300%), dan tombol di kanan mengatur kecepatan.</li>';
 }
 $('menuBtn').onclick=()=>{$('menuModal').hidden=false};$('closeMenu').onclick=()=>$('menuModal').hidden=true;
@@ -1555,7 +1626,6 @@ let cfgOkT=null;
 $('cfgSave').onclick=()=>{
   let msg='✓ Pengaturan tersimpan';
   C=readCfg();try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch{msg='Berlaku sekarang, tetapi gagal disimpan di browser'}
-  S.decks={dana:[],kes:[]}; // reshuffle so edited cards take effect now
   applyCfg();saveState();draw();scheduleBot();
   // stay on the same tab and place, showing the values as they were saved (out-of-range numbers are corrected)
   const tab=$('cfgTabs').querySelector('.on').textContent,y=$('cfgBody').scrollTop;
@@ -1652,6 +1722,7 @@ document.onkeydown=e=>{
 
 applyCfg();renderSpd();
 Promise.all([...document.fonts].map(f=>f.load())).then(()=>draw()); // text is measured to fit its tile, so redraw once the fonts are in
+showDice('?','?');
 if(loadState()){
   draw();scheduleBot();toast('Permainan sebelumnya dipulihkan');
   if(S.anim)moveAnimate(S.turn,S.walk||0); // saves from before S.walk existed have no step count: land where the token stands
