@@ -18,10 +18,13 @@
   --display:'Young Serif',Georgia,serif;--text:'Alegreya Sans','Segoe UI',system-ui,sans-serif;
   --vh:100vh;
   /* the board fills the screen; --u is one design pixel, so all text scales with the board */
-  --bw:min(100vw,var(--vh)*1.1319);--u:calc(var(--bw)/869);
+  --bw:min(100vw,var(--vh)*1.1225);--u:calc(var(--bw)/869);
+  /* the tilted board is lower than it is wide: it may grow, as long as the buttons at the sides keep their place. --e = one unit of its drawing */
+  --bbw:min(100vw,var(--vh)*1.218,max(var(--bw),100vw - 146px));--e:calc(var(--bbw)/944);
+  --bx:calc((100vw - var(--bbw))/2);--by:calc((var(--vh) - 775*var(--e))/2);
   /* one design pixel of the dialogs, so they fill a small and a large screen alike */
   --k:min(100vw/1076,var(--vh)/729);
-  --mx:calc((100vw - var(--bw))/2);--my:calc((var(--vh) - var(--bw)/1.1319)/2);
+  --mx:calc((100vw - var(--bw))/2);--my:calc((var(--vh) - var(--bw)/1.1225)/2);
 }
 @supports (height:100dvh){:root{--vh:100dvh}}
 :root[data-theme="light"]{
@@ -32,7 +35,7 @@
 }
 *{font-variant-numeric:lining-nums!important;box-sizing:border-box;scrollbar-color:var(--muted) transparent}
 html,body{margin:0;height:100%}
-body,.modal,.win-head,#cardPop{background-size:calc(240*var(--u)) auto!important}
+body,.modal,.win-head{background-size:calc(240*var(--u)) auto!important}
 body{background:var(--motif) var(--bg);color:var(--fg);font:500 16px/1.35 var(--text);overflow:hidden}
 
 button,select,input{
@@ -46,54 +49,55 @@ button:active:not(:disabled){transform:translateY(1px)}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 :root[data-theme="light"] :focus-visible{outline-color:var(--ink)}
 button.main{background:var(--accent);color:var(--accent-fg)}
+/* keys with a side: they go down when pressed */
+:is(#center,.ask) .acts button,#info .row button{--side:calc(5*var(--u));box-shadow:0 var(--side) 0 color-mix(in srgb,var(--paper),#000 38%);transition:transform .06s,box-shadow .06s}
+:is(#center,.ask) .acts button.main,#info .row button.main{box-shadow:0 var(--side) 0 color-mix(in srgb,var(--accent),#000 38%)}
+:is(#center,.ask) .acts button:active:not(:disabled),#info .row button:active:not(:disabled){transform:translateY(var(--side));box-shadow:0 0 0 #000}
 button.ghost{background:transparent;border-color:var(--line)}
 button:disabled{opacity:.4;cursor:not-allowed}
 
 /* board */
 #board-scroll{position:fixed;inset:0;overflow:hidden;display:grid}
 #board-scroll.zoomed{display:block;overflow:auto;cursor:grab;scrollbar-width:none;
-  padding:calc(var(--my) + 200*var(--u)) calc(var(--mx) + 90*var(--u))} /* room to pull every tile out from under the cards */
+  padding:calc(var(--by) + 200*var(--u)) calc(var(--bx) + 90*var(--u))} /* room to pull every tile out from under the cards */
 #board-scroll.dragging{cursor:grabbing;user-select:none}
-#board{display:block;margin:auto;height:auto;width:calc(var(--bw)*var(--z,1))} /* --z is set by setZoom() */
+#board{display:block;margin:auto;height:auto;width:calc(var(--bbw)*var(--z,1))} /* --z is set by setZoom() */
 #board text,.pic text{pointer-events:none;text-anchor:middle;font:700 13px var(--text)}
 #tokL,#fxL,#floorL{pointer-events:none}
 #bgL g[data-i]{cursor:pointer}
 #bgL g[data-i]:hover .tile-bg{filter:brightness(1.06)}
 .inlay{fill:var(--panel-solid)}
+.inlay-side{fill:#8f7a5c}
 .inlay-rim{fill:var(--bone)}
 :root[data-theme="light"] .inlay-rim{fill:var(--ink)}
 #board .float-txt{font:400 24px var(--display);animation:floatUp 1.3s ease-out forwards;paint-order:stroke;stroke:var(--bone);stroke-width:6px;stroke-linejoin:round}
 @keyframes floatUp{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-34px)}}
 
 /* inlay in the middle of the floor: one question, its reason, its choices */
-#center,.ask:not(.debt) .modal{--u:calc(var(--bw)/869*var(--cz,1))} /* set by setZoom(): the panel shrinks with a small board, and makes room on an enlarged one */
+#center,.ask:not(.debt) .modal{--u:calc(var(--e)*var(--cz,1))} /* set by setZoom(): the panel shrinks with a small board, and makes room on an enlarged one */
 #center{
-  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  position:fixed;left:50%;top:calc(50% - 32*var(--e));transform:translate(-50%,-50%);
   width:calc(336*var(--u));height:calc(318*var(--u));z-index:5;pointer-events:none;
   font-size:calc(17*var(--u));text-align:center;
 }
 #board-scroll:is(.zoomed,.small)~#center{background:var(--panel-solid);border-radius:12px;box-shadow:0 0 0 calc(14*var(--u)) var(--panel-solid),0 0 0 calc(17*var(--u)) var(--bone)}
-#board-scroll.small~#center #feed{display:none}
 #play,#info{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(9*var(--u));pointer-events:none}
 #play[hidden],#info[hidden]{display:none}
 #center button{pointer-events:auto;font-size:calc(20*var(--u));min-height:max(44px,calc(50*var(--u)));padding:4px 10px}
 #center button:disabled{display:none}
 #turn-badge,.deed-name,.ask h2{font:400 calc(38*var(--u))/1.1 var(--display);white-space:nowrap}
 #msg,.ask p{font-size:calc(18.5*var(--u));font-weight:700;color:var(--muted);line-height:1.2}
-#msg:empty,#feed:empty,#ev:empty{display:none}
+#msg:empty,#ev:empty{display:none}
 #ev{font-size:calc(15*var(--u));font-weight:700;color:var(--accent)}
 :root[data-theme="light"] #ev{color:#8a3a12}
-#feed{width:100%;font-size:calc(15*var(--u));color:var(--muted);line-height:1.3}
-#feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#feed b{font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:calc(9*var(--u));width:calc(280*var(--u))}
 .acts button{flex:1 1 40%}
 #center #roll,#center #buy,.ask .main{flex:1 1 100%;min-height:max(48px,calc(60*var(--u)));font:400 calc(26*var(--u)) var(--display);padding-inline:calc(20*var(--u))}
 #buy,.ask .main{display:flex;justify-content:space-between;align-items:center}
 #dice{display:flex;gap:calc(12*var(--u))}
 #dice[hidden]{display:none}
-.die{--d:var(--bone);--n:var(--ink);width:calc(84*var(--u));height:calc(84*var(--u));filter:drop-shadow(0 calc(4*var(--u)) calc(4*var(--u)) rgba(0,0,0,.35))}
-#play:has(#jail:enabled) .die{width:calc(54*var(--u));height:calc(54*var(--u))} /* the jail button needs the room */
+.die{--d:var(--bone);--n:var(--ink);width:calc(100*var(--u));height:calc(100*var(--u));filter:drop-shadow(0 calc(4*var(--u)) calc(4*var(--u)) rgba(0,0,0,.35))}
+#play:has(#jail:enabled) .die{width:calc(72*var(--u));height:calc(72*var(--u))} /* the jail button needs the room */
 .die svg{display:block;width:100%;height:100%;overflow:visible}
 .die polygon{stroke:var(--n);stroke-width:2;stroke-linejoin:round}
 .die text{font:400 64px var(--display);text-anchor:middle;fill:var(--n)}
@@ -112,9 +116,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* players sit at the four corners of the screen, in the space the hexagon leaves free */
 .corner{
   position:fixed;z-index:4;display:flex;flex-direction:column;background:color-mix(in srgb,var(--corner) 74%,transparent);color:var(--on-bg);text-shadow:0 0 5px var(--corner),0 0 2px var(--corner);pointer-events:none;
-  --w:calc(var(--mx) + 212*var(--u));--h:calc(var(--my) + 196*var(--u));--cut:calc(113*var(--u));
+  /* the slanted edge follows the edge of the tilted board, which is steeper below than above */
+  --w:calc(50vw - 223*var(--e) + .77*var(--by));--h:calc(var(--my) + 196*var(--u));--cut:calc(.77*var(--h));
   width:var(--w);height:var(--h);
 }
+.c2,.c3{--w:calc(50vw - 259*var(--e) + .535*var(--by));--cut:calc(.535*var(--h))}
 .c0{left:0;top:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,0 100%)}
 .c1{right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%,var(--cut) 100%)}
 .c2{right:0;bottom:0;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%)}
@@ -166,9 +172,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .c1.two .own,.c2.two .own{flex-direction:row-reverse}
 /* --cutx: what the slanted edge takes from this player's half of the corner */
 .hd,.sum{display:flex;align-items:center;gap:calc(8*var(--u));max-width:calc(100% - var(--cutx))}
-.pl{--cutx:calc(38*var(--u))}
-.c0 .pl+.pl,.c1 .pl+.pl,.c2 .pl:first-child,.c3 .pl:first-child{--cutx:calc(92*var(--u))}
+.pl{--cutx:calc(var(--cut)/2 - 18*var(--u))}
+.c0 .pl+.pl,.c1 .pl+.pl,.c2 .pl:first-child,.c3 .pl:first-child{--cutx:calc(var(--cut) - 20*var(--u))}
 .hd{max-width:calc(100% - 50*var(--u))}
+.c0 .pl+.pl .hd,.c1 .pl+.pl .hd{max-width:calc(100% - .65*var(--cut) + 14*var(--u))}
 .c2 .hd,.c3 .hd{max-width:calc(100% - min(var(--cutx),72*var(--u)))}
 .two .pl .hd .nm{min-width:0;max-width:100%}
 .hd .tags{flex:none;flex-direction:row}
@@ -176,7 +183,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .sum .money{flex:none}
 .sum .lvl{flex:0 1 calc(133*var(--u));min-width:0;gap:calc(4*var(--u))}
 .c1 .hd,.c2 .hd,.c1 .sum,.c2 .sum{flex-direction:row-reverse}
-@media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){ /* a flat tablet leaves little room beside the board: smaller icons, four to a row */
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:17/10){ /* a flat tablet leaves little room beside the board: smaller icons, four to a row */
   .corner:not(.two) .cash{font-size:calc(37*var(--u))}
   .two .own{gap:1px 0}
   .two .own i{width:calc(12*var(--u));height:calc(13.7*var(--u))}
@@ -203,7 +210,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #menuBtn{position:fixed;z-index:6;top:calc(50% + 104*var(--u));width:48px;height:48px;padding:0;background:var(--corner);color:var(--on-bg);display:grid;place-items:center}
 @media (max-aspect-ratio:1/1){:root{--k:min(100vw/886,var(--vh)/1188)}}
 @media (max-aspect-ratio:1/1){ /* upright tablet: the free space is above and below the board */
-  .corner{--u:calc(100vw/700);--w:50vw;--h:max(var(--my),17.3vw);--cut:0px}
+  .corner:nth-child(n){--u:calc(100vw/700);--w:50vw;--h:max(var(--my),17.3vw);--cut:0px}
   .two{flex-direction:row}
   .two .pl{padding-inline:calc(14*var(--u))}
   .two .pl+.pl{border-top:0;border-left:2px solid var(--bg)}
@@ -224,13 +231,18 @@ button:disabled{opacity:.4;cursor:not-allowed}
   opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#cardPop{
-  position:fixed;left:0;right:0;top:calc(50% - 110*var(--u));margin:auto;width:calc(310*var(--u));z-index:11;overflow:hidden;text-align:center;
-  background:var(--motif) var(--bone);color:var(--ink);border:4px solid var(--c);border-radius:14px;pointer-events:none;opacity:0;
-}
+#cardPop{position:fixed;left:0;right:0;top:calc(50% - 142*var(--u));margin:auto;width:calc(310*var(--u));z-index:11;text-align:center;pointer-events:none;opacity:0}
+.flip{transform-style:preserve-3d} /* apart from the fading #cardPop: opacity flattens 3D */
 #cardPop.show{opacity:1}
+#cardPop .flip>div{overflow:hidden;background:var(--motif) var(--bone);background-size:calc(240*var(--u)) auto;color:var(--ink);border:4px solid var(--c);border-radius:14px;backface-visibility:hidden;box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(0,0,0,.4)}
+#cardPop .flip>.rear{position:absolute;inset:0;transform:rotateY(180deg);background:var(--motif) var(--c);border-color:var(--bone)}
+#cardPop .rear svg{width:100%;height:100%}
 #cardPop b{display:block;background:var(--c);color:#fff;font:400 calc(21*var(--u)) var(--display);padding:calc(9*var(--u))}
 #cardPop span{display:block;padding:calc(30*var(--u)) 14px calc(34*var(--u));font:400 calc(25*var(--u))/1.2 var(--display)}
+/* a coin is three discs behind one another, so it keeps its edge while it spins */
+.coin{position:fixed;left:0;top:0;width:calc(26*var(--u));height:calc(26*var(--u));margin:calc(-13*var(--u));border-radius:50%;background:#a86f12;z-index:13;pointer-events:none;transform-style:preserve-3d}
+.coin::before,.coin::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b0,#e9ab2e 55%,#c98a1c);border:calc(3*var(--u)) solid #f6cf6a;transform:translateZ(calc(2.2*var(--u)))}
+.coin::after{transform:translateZ(calc(-2.2*var(--u)))}
 
 /* dialogs */
 .modal-bg{position:fixed;inset:0;background:rgba(30,8,8,.62);display:grid;place-items:center;z-index:40}
@@ -255,9 +267,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 body:has(.ask:not([hidden])) :is(#menuBtn,.side){visibility:hidden}
 .ask .modal{
   background:var(--panel-solid);
-  width:calc(336*var(--u));height:calc(290*var(--u));max-width:none;max-height:none;padding:0;border:0;border-radius:0;text-align:center;
+  width:calc(336*var(--u));height:calc(300*var(--u));max-width:none;max-height:none;padding:0;border:0;border-radius:0;text-align:center;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(7*var(--u));font-size:calc(17*var(--u));
 }
+.ask:not(.debt) .modal{position:relative;top:calc(-32*var(--e))} /* on the middle of the tilted board, like #center */
 .ask .modal>div{display:contents}
 .ask h2,.ask p,.ask .note{margin:0}
 .ask .acts{width:calc(300*var(--u))}
@@ -270,7 +283,7 @@ body:has(.ask:not([hidden])) :is(#menuBtn,.side){visibility:hidden}
 .bidders{display:flex;align-items:center;gap:calc(8*var(--u));min-height:calc(34*var(--u))}
 .bidders .tok{opacity:.6}
 .bidders .on{opacity:1;font-size:calc(19*var(--u))}
-.debt .modal{width:calc(500*var(--u));height:auto;max-height:calc(440*var(--u));padding:calc(18*var(--u)) calc(20*var(--u));border:3px solid var(--bone);border-radius:14px}
+.debt .modal{--u:var(--e);width:calc(500*var(--u));height:auto;max-height:calc(440*var(--u));padding:calc(18*var(--u)) calc(20*var(--u));border:3px solid var(--bone);border-radius:14px}
 .sells{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:max-content;gap:calc(8*var(--u));width:100%;min-height:0;overflow:auto;padding:3px}
 .sells button{font-size:calc(18*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(5*var(--u));padding:calc(7*var(--u)) 0 0;overflow:hidden;background:var(--g)}
 .sells span{width:100%;background:var(--bone);color:var(--ink);padding:2px}
@@ -355,7 +368,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
 <body>
 <main>
   <div id="board-scroll">
-    <svg id="board" viewBox="28 43 944 834"><g id="floorL"></g><g id="bgL"></g><g id="tokL"></g><g id="fxL"></g></svg>
+    <svg id="board" viewBox="28 110 944 775"><g id="floorL"></g><g id="bgL"></g><g id="tokL"></g><g id="fxL"></g></svg>
   </div>
   <div id="center">
     <div id="play">
@@ -370,7 +383,6 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
         <button id="aucBtn">Lelang</button>
         <button id="skip">Lewati</button>
       </div>
-      <div id="feed"></div>
     </div>
     <div id="info" hidden></div>
   </div>
@@ -385,7 +397,7 @@ details.asset-pl summary{cursor:pointer;font-weight:700;display:flex;justify-con
   <div class="side" id="spdBox" role="group" aria-label="Kecepatan"></div>
   <button id="menuBtn" aria-label="Menu"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M2 3h22M2 11h22M2 19h22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
   <div id="toast" role="status"></div>
-  <div id="cardPop"><b></b><span></span></div>
+  <div id="cardPop"><div class="flip"><div class="rear"></div><div><b></b><span></span></div></div></div>
 </main>
 
 <div id="menuModal" class="modal-bg" hidden>
@@ -569,7 +581,7 @@ function loadCfg(){
   return c;
 }
 let C=loadCfg(),BM,LN;
-const VB=[28,43,944,834],HS=32; // SVG viewBox; hexagon tile size
+const VB=[28,110,944,775],HS=32; // SVG viewBox; hexagon tile size
 const EVENTS=['boom','discount','taxfree','stimulus'];
 const evName=id=>({boom:'Booming Properti: Sewa +'+C.boomPct+'%',discount:'Diskon Konstruksi: Biaya bangun -'+C.discountPct+'%',taxfree:'Bebas Pajak: Pajak Properti 0%',stimulus:'Stimulus Bank: Gaji START +'+C.stimulus})[id];
 // 'last' mode has no target: after round C.lastRound rents climb every round until one player is left
@@ -639,17 +651,43 @@ function toast(msg){
   const el=$('toast');el.innerHTML=msg;el.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
 }
-// drawn card pops up over the board (flip-in with GSAP), then fades
+// a drawn card flies up from its tile with its back in front, then turns over
 function showCard(ty,txt){
-  const el=$('cardPop');
+  const el=$('cardPop'),from=$('bgL').querySelector('[data-i="'+S.pl[S.turn].pos+'"] .tile-bg');
   el.style.setProperty('--c',TILE_BG[ty]);
-  el.firstChild.textContent=CARD_NAME[ty];el.lastChild.textContent=txt;
+  el.querySelector('.rear').innerHTML='<svg viewBox="-34 -34 68 68" aria-hidden="true">'+ICON[ty](BONE,TILE_BG[ty])+'</svg>';
+  el.querySelector('b').textContent=CARD_NAME[ty];el.querySelector('span').textContent=txt;
   clearTimeout(el._t);
-  if(!G){el.classList.add('show');el._t=setTimeout(()=>el.classList.remove('show'),2600);return}
-  if(el._tl)el._tl.kill();
-  el._tl=G.timeline()
-    .fromTo(el,{opacity:0,rotationY:-90,scale:.8,transformPerspective:700},{opacity:1,rotationY:0,scale:1,duration:.5,ease:'back.out(1.6)'})
-    .to(el,{opacity:0,y:-10,duration:.35},'+=2').set(el,{y:0});
+  if(CALM||!from){el.classList.add('show');el._t=setTimeout(()=>el.classList.remove('show'),2600);return}
+  const a=from.getBoundingClientRect(),b=el.getBoundingClientRect(),dx=a.x+a.width/2-b.x-b.width/2,dy=a.y+a.height/2-b.y-b.height/2;
+  const at=(x,y,turn,z)=>'translate('+x+'px,'+y+'px) perspective(900px) rotateY('+turn+'deg) scale('+z+')';
+  (el._a||[]).forEach(a=>a.cancel());
+  el._a=[el.animate([{opacity:1},{opacity:1,offset:.92},{opacity:0}],3200),
+    el.firstChild.animate([{transform:at(dx,dy,-180,.15),easing:'ease-out'},{transform:at(0,0,-180,1.05),offset:.16,easing:'ease-in-out'},{transform:at(0,0,0,1),offset:.32},{transform:at(0,0,0,1),offset:.92,easing:'ease-in'},{transform:at(0,-14,0,.96)}],3200)];
+}
+// every change of cash sends coins from who pays to who receives (-1 = the bank)
+function coins(from,to){
+  const box=k=>(k<0?$('stBank'):$('pls').querySelector('[data-k="'+k+'"] .cash')).getBoundingClientRect(),a=box(from),b=box(to);
+  if(document.querySelectorAll('.coin').length>40)return; // fast bots
+  const x0=a.x+a.width/2,y0=a.y+a.height/2,x1=b.x+b.width/2,y1=b.y+b.height/2,lift=Math.min(160,Math.hypot(x1-x0,y1-y0)*.25);
+  for(let n=0;n<5;n++){
+    const c=document.createElement('i'),at=(x,y,turn,z)=>'translate('+x+'px,'+y+'px) perspective(500px) rotateX(20deg) rotateY('+turn+'deg) scale('+z+')',side=(n-2)*14;
+    c.className='coin';document.querySelector('main').append(c);
+    c.animate([{opacity:0,transform:at(x0,y0,0,.6),easing:'ease-out'},{opacity:1,transform:at((x0+x1)/2+side,(y0+y1)/2-lift+side,540,1.25),easing:'ease-in'},{opacity:1,transform:at(x1,y1,1080,.7)}],{duration:800*pace()+200,delay:n*70,fill:'both'}).onfinish=()=>c.remove();
+  }
+}
+function moneyFx(){
+  const d=S.pl.map((p,k)=>cashT[k]==null?0:Math.round(p.cash)-cashT[k]),lose=[],gain=[];d.forEach((v,k)=>{if(v<0)lose.push(k);if(v>0)gain.push(k)});
+  const net=d.reduce((a,b)=>a+b,0);
+  lose.forEach(a=>gain.forEach(b=>coins(a,b)));
+  if(net<0)lose.forEach(a=>coins(a,-1));if(net>0)gain.forEach(b=>coins(-1,b));
+}
+// a new building drops onto its tile
+function dropHouse(t){
+  if(CALM)return;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g'),at=(dy,z,sy=1)=>'translate('+t.x+'px,'+(t.y+dy)+'px) scale('+z+','+z*sy+')';
+  g.innerHTML=sym({lv:t.lv==MAXLV?MAXLV:1},0,COL[t.owner]);$('fxL').append(g);
+  g.animate([{opacity:0,transform:at(-120,4),easing:'ease-in'},{opacity:1,transform:at(0,3.4),offset:.4},{opacity:1,transform:at(4,3.8,.7),offset:.5},{opacity:1,transform:at(0,3.4,1.1),offset:.62},{opacity:1,transform:at(0,3.4),offset:.8},{opacity:0,transform:at(8,1)}],1100).onfinish=()=>g.remove();
 }
 // an eight-sided die (octahedron) as SVG: value v faces the viewer upright once the spin angle is 0
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(x=>x/Math.hypot(...a));
@@ -725,6 +763,18 @@ function buildBoardGeometry(){
   layoutTiles();nameTiles();
 }
 const hexPt=(c,r,deg)=>[c[0]+r*Math.cos(deg*Math.PI/180),c[1]+r*Math.sin(deg*Math.PI/180)];
+// the board lies on a table and is seen from its front edge: every point of the floor goes through tilt()
+const TILT=25*Math.PI/180,EYE=2100; // angle of the view, distance of the eye
+const near=y=>EYE/(EYE-(y-CY)*Math.sin(TILT)); // how large things look at height y of the flat board
+const tilt=([x,y])=>[CX+(x-CX)*near(y),CY+(y-CY)*Math.cos(TILT)*near(y)];
+function tiltTile(t){
+  const k=near(t.y),a=t.rot*Math.PI/180,o=tilt([t.x,t.y]),q=tilt([t.x+Math.cos(a),t.y+Math.sin(a)]),len=()=>Math.hypot(t.px-t.bx,t.py-t.by),l=len();
+  // flat = where the pawns are counted from; sx, sy = how much the tile shrinks across and along the view
+  Object.assign(t,{flat:[t.px,t.py],sx:k,sy:Math.cos(TILT)*k*k,rot:Math.atan2(q[1]-o[1],q[0]-o[0])*180/Math.PI});
+  for(const [a,b] of [['x','y'],['px','py'],['bx','by'],['prx','pry']])[t[a],t[b]]=tilt([t[a],t[b]]);
+  for(const a of ['poly','barPoly','ownerPoly'])t[a]=t[a]&&t[a].map(tilt);
+  t.len=l?len()/l:1;
+}
 // tile shapes & label anchors for the chosen board style; game data on tiles is untouched
 function layoutTiles(){
   if(C.boardStyle=='hex'){
@@ -732,7 +782,7 @@ function layoutTiles(){
     const ring=8*Math.sqrt(3)*HS,r=HS*.972,corner=k=>hexPt([CX,CY],ring,60*k-120);
     tiles.forEach(t=>{
       const c=lerp(corner(t.s),corner((t.s+1)%6),t.j/8),v=[0,1,2,3,4,5].map(m=>hexPt(c,r,60*m-90));
-      Object.assign(t,{poly:v,x:c[0],y:c[1],px:c[0],py:c[1]});
+      Object.assign(t,{poly:v,barPoly:null,ownerPoly:null,x:c[0],y:c[1],px:c[0],py:c[1],bx:c[0],by:c[1],prx:c[0],pry:c[1],rot:0});tiltTile(t);
     });
     return;
   }
@@ -761,7 +811,7 @@ function layoutTiles(){
       const pr=lerp(mi,mo,0.56);prx=pr[0];pry=pr[1];
       const pk=lerp(mi,mo,0.79);px=pk[0];py=pk[1];
     }
-    Object.assign(t,{poly,barPoly,ownerPoly,x:tx,y:ty,prx,pry,bx,by,px,py,rot});
+    Object.assign(t,{poly,barPoly,ownerPoly,x:tx,y:ty,prx,pry,bx,by,px,py,rot});tiltTile(t);
   });
 }
 // names & prices come from C, so settings can change them mid-game
@@ -1193,7 +1243,7 @@ function build(i,n=1){
   const t=tiles[i],k=S.turn;if(S.phase=='upgrade'?n>1||!upTiles(k).includes(t):!canUp(t,k,n))return;
   const c=S.phase=='upgrade'?0:upCost(t,n);S.pl[k].cash-=c;S.bank+=c;
   for(let m=0;m<n;m++){t.lv++;if(t.lv<5)S.tri--;else{S.tri+=3;S.pent--}}
-  playSfx('cash');floatText(t.i,'Lv '+t.lv,'#4ca676');log(pName(k)+' membangun '+LN[t.lv]+' di '+t.name);
+  playSfx('cash');dropHouse(t);floatText(t.i,'Lv '+t.lv,'#4ca676');log(pName(k)+' membangun '+LN[t.lv]+' di '+t.name);
   if(S.phase!='roll')endTurn();else{saveState();draw()}
 }
 
@@ -1228,13 +1278,14 @@ function step(){
 
 // ---- floor and tile art. Tile art is drawn around (0,0) for a hexagon of radius 28.6, then scaled to the board
 const BONE='#f3e9d6',INK='#2a1a17',MUSTARD='#e9ab2e',ART=HS/28.58;
-const hexAt=(x,y,r)=>ptsStr([0,1,2,3,4,5].map(m=>hexPt([x,y],r,60*m-90)));
+const hexAt=(x,y,r,to=p=>p)=>ptsStr([0,1,2,3,4,5].map(m=>to(hexPt([x,y],r,60*m-90))));
 const meas=document.createElement('canvas').getContext('2d');
 // largest font size (up to max) at which text s stays within width w
 function fit(s,w,max,font='700 100px "Alegreya Sans"'){meas.font=font;return Math.min(max,100*w/(meas.measureText(s).width||1))}
-const PETALS=[0,1,2,3,4,5].map(k=>{const P=(m,g)=>hexPt([0,0],28.58*m,60*k-90+g).map(n=>n.toFixed(1)).join();return 'M0,0L'+P(.5,26)+'L'+P(.86,0)+'L'+P(.5,-26)+'Z'}).join('');
+const petals=to=>[0,1,2,3,4,5].map(k=>'M'+[[0,0],[.5,26],[.86,0],[.5,-26]].map(([m,g])=>to(hexPt([0,0],28.58*m,60*k-90+g)).map(n=>n.toFixed(1)).join()).join('L')+'Z').join(''),PETALS=petals(p=>p);
 function floorTile(x,y,v){
-  return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+ART+')"><polygon points="'+hexAt(0,0,28.7)+'" fill="'+['#1f6668','#237174','#1b5b5e'][v]+'"/><path d="'+PETALS+'" fill="'+(v?'#5fa19c':'#c9583f')+'" opacity="'+(v?.55:.8)+'"/><circle r="3.6" fill="'+MUSTARD+'"/></g>';
+  const [cx,cy]=tilt([x,y]),k=near(y);
+  return '<polygon points="'+hexAt(x,y,28.7*ART,tilt)+'" fill="'+['#1f6668','#237174','#1b5b5e'][v]+'"/><path d="'+petals(p=>tilt([x+p[0]*ART,y+p[1]*ART]))+'" fill="'+(v?'#5fa19c':'#c9583f')+'" opacity="'+(v?.55:.8)+'"/><ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+(4*k).toFixed(1)+'" ry="'+(4*k*k*Math.cos(TILT)).toFixed(1)+'" fill="'+MUSTARD+'"/>';
 }
 // the same flowers as a faint repeating background for everything around the board. cols = colours of the three flowers and of the heart
 function motif(name,alpha,cols){
@@ -1249,7 +1300,7 @@ motif('--motif-dark',.14,[INK,INK,INK,INK]);
 function clip(s,w,min){if(fit(s,w,99)>=min)return s;while(s&&fit(s+'…',w,99)<min)s=s.slice(0,-1).trim();return s+'…'}
 function drawFloor(){
   const hexB=C.boardStyle=='hex',sp=HS*Math.sqrt(3),inlay=[];
-  let h='<defs>'+Object.entries(ICON_GRAD).map(([k,[a,b]])=>'<linearGradient id="ic-'+k+'" gradientUnits="userSpaceOnUse" x1="-6" y1="-11" x2="6" y2="11"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<clipPath id="tileClip"><polygon points="'+hexAt(0,0,27.8)+'"/></clipPath><clipPath id="floorClip"><polygon points="'+ptsStr([0,1,2,3,4,5].map(k=>hexPt([CX,CY],R_IN-6,60*k)))+'"/></clipPath></defs><g'+(hexB?'':' clip-path="url(#floorClip)"')+'>';
+  let h='<defs>'+Object.entries(ICON_GRAD).map(([k,[a,b]])=>'<linearGradient id="ic-'+k+'" gradientUnits="userSpaceOnUse" x1="-6" y1="-11" x2="6" y2="11"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<linearGradient id="round"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></linearGradient><radialGradient id="ball" cx=".35" cy=".3" r=".75"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></radialGradient><clipPath id="tileClip"><polygon points="'+hexAt(0,0,27.8)+'"/></clipPath><clipPath id="floorClip"><polygon points="'+ptsStr([0,1,2,3,4,5].map(k=>tilt(hexPt([CX,CY],R_IN-6,60*k))))+'"/></clipPath></defs><g'+(hexB?'':' clip-path="url(#floorClip)"')+'>';
   for(let q=-7;q<=7;q++)for(let p=-7;p<=7;p++){
     if(Math.abs(p+q)>7)continue;
     const dx=sp*(p+q/2),dy=q*1.5*HS,x=CX+dx,y=CY+dy;
@@ -1257,7 +1308,7 @@ function drawFloor(){
     h+=floorTile(x,y,((p-q)%3+3)%3);
   }
   h+='</g>';
-  for(const [c,r] of [['inlay-rim',HS+3.6],['inlay',HS+.6]])h+='<g class="'+c+'">'+inlay.map(([x,y])=>'<polygon points="'+hexAt(x,y,r)+'"/>').join('')+'</g>';
+  for(const [c,r,y=0] of [['inlay-side',HS+3.6,12],['inlay-rim',HS+3.6],['inlay',HS+.6]])h+='<g class="'+c+'" transform="translate(0 '+y+')">'+inlay.map(([x,y])=>'<polygon points="'+hexAt(x,y,r,tilt)+'"/>').join('')+'</g>';
   $('floorL').innerHTML=h;
 }
 const stroke=(c,w=3)=>'fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"';
@@ -1283,25 +1334,32 @@ const ICON_GRAD={start:['#f9f2a0','#6fd06a'],jail:['#fff0c4','#ffa23f'],kasino:[
 const TILE_BG={start:'#2c6a3b',jail:'#7c4a1d',kasino:'#7b2050',gojail:'#3a3546',kursus:'#4b3d87',wisata:'#1d5a8c',dana:'#24696a',kes:'#a8402c',tax:'#8b3a2e',co:MUSTARD,tr:MUSTARD};
 const tileBg=t=>t.type=='prop'?BONE:TILE_BG[t.type];
 const tileIcon=t=>{const k=t.price?t.type+t.s:t.type;return ICON[k]('url(#ic-'+k+')',tileBg(t))};
-// one house per level in the owner's colour; the last level is a crown
+// one house per level in the owner's colour, seen from the front and a little from the right; the last level is a crown
 function sym(t,y,c=COL[t.owner]){
-  if(t.lv==MAXLV)return '<path transform="translate(0 '+(y+1)+') scale(.8)" d="M-12,5V-6L-6,-1L0,-8L6,-1L12,-6V5Z" fill="'+MUSTARD+'" stroke="'+INK+'" stroke-width="1.4" stroke-linejoin="round"/>';
-  return Array.from({length:t.lv},(_,n)=>'<path transform="translate('+((n-(t.lv-1)/2)*11)+' '+y+')" d="M-4.4,5V-1L0,-5.6L4.4,-1V5Z" fill="'+c+'"/>').join('');
+  if(t.lv==MAXLV)return '<g transform="translate(0 '+(y+1)+') scale(.8)" stroke="'+INK+'" stroke-width="1.4" stroke-linejoin="round"><path d="M-12,-6V7.5H12V-6L6,2L0,-5L-6,2Z" fill="#a86f12"/><path d="M-12,4V-6.5L-6,-1.5L0,-8.5L6,-1.5L12,-6.5V4Z" fill="'+MUSTARD+'"/></g>';
+  return Array.from({length:t.lv},(_,n)=>'<g transform="translate('+((n-(t.lv-1)/2)*11)+' '+y+')"><path d="M-5,5V-1L-1.4,-5.6L1.2,-7L5,-2.6V3.4L2.2,5Z" fill="'+c+'"/><path d="M2.2,5V-1L5,-2.6V3.4Z" fill="#000" opacity=".42"/><path d="M-1.4,-5.6L1.2,-7L5,-2.6L2.2,-1Z" fill="#fff" opacity=".38"/></g>').join('');
 }
-function hexTile(t){
+// the side of a tile, `h` high: one wall under every edge that faces down
+function wall(t,h){
+  return t.poly.map((a,i)=>{const b=t.poly[(i+1)%t.poly.length];if(b[0]>=a[0]-.5)return '';
+    const q=ptsStr([a,b,[b[0],b[1]+h],[a[0],a[1]+h]]);return '<polygon points="'+q+'" fill="'+tileBg(t)+'"/><polygon points="'+q+'" opacity="'+(b[1]>a[1]?.55:.38)+'"/>'}).join('');
+}
+// flat = as a picture in a dialog, not on the tilted board. up = letters, icons and houses are stretched back to their full height, so they stand up
+function hexTile(t,flat){
+  const sx=flat?1:t.sx,sy=flat?1:t.sy,up=sx/sy;
   const own=t.owner>=0,dark=t.type=='prop'||t.type=='co'||t.type=='tr',corner=t.j==0,ink=dark?INK:BONE;
   // a long name is set up to 15% narrower, so its letters can be taller
-  const T=(y,s,max,w=46.5)=>{const f=fit(s,w,max),z=Math.min(max,f/.85);return '<text y="'+y+'" fill="'+ink+'" transform="scale('+(f/z).toFixed(3)+' 1)" style="font-size:'+z.toFixed(1)+'px">'+s+'</text>'};
+  const T=(y,s,max,w=46.5)=>{const f=fit(s,w,max),z=Math.min(max,f/.85);return '<text fill="'+ink+'" transform="translate(0 '+(y+.35*z*(up-1)).toFixed(1)+') scale('+(f/z).toFixed(3)+' '+up.toFixed(3)+')" style="font-size:'+z.toFixed(1)+'px">'+s+'</text>'};
   const band=(y,c)=>'<rect clip-path="url(#tileClip)" x="-30" y="'+y+'" width="60" height="20" fill="'+c+'"/>';
   const name=clip(t.label,46,8.6);
-  let h='<g transform="translate('+t.x+' '+t.y+') scale('+ART+')">';
+  let h='<g transform="translate('+(flat?'0 0':t.x+' '+t.y)+') scale('+ART*sx+' '+ART*sy+')">';
   if(own)h+=band(15.5,COL[t.owner])+'<text y="25" fill="#fff" style="font-size:11.5px">'+(t.owner+1)+'</text>';
-  if(t.type=='prop')h+=band(-32,grpCol(t.g))+T(own?-.5:1.5,name,13.4)+(own?sym(t,8.5):T(15,fm(t.price),13));
-  else h+='<g transform="translate(0 '+(corner?-5:t.price?-10:-7)+') scale('+(corner?1.06:.84)+')">'+tileIcon(t)+'</g>'+
-    T(corner?17:t.price?8.5:13,name,corner?13:12.8,corner?36:46.5)+(t.price&&!own?T(19,fm(t.price),11.5,30):'');
+  if(t.type=='prop')h+=band(-32,grpCol(t.g))+T(own?-.5:1.5,name,13.4)+(own?'<g transform="translate(0 8.5) scale(1 '+up+')">'+sym(t,0)+'</g>':T(15,fm(t.price),13));
+  else h+='<g transform="translate(0 '+(corner?-5:t.price?-11:-7)+') scale('+(corner?1.06:t.price?.8:.84)+' '+(corner?1.06*up:t.price?.8:.84*up)+')">'+tileIcon(t)+'</g>'+
+    T(corner?17:t.price?7.5:13,name,corner?13:12.8,corner?36:46.5)+(t.price&&!own?T(19.5,fm(t.price),11.5,30):'');
   return h+'</g>';
 }
-const tilePic=t=>'<svg class="pic" viewBox="'+[t.x-30,t.y-34,60,68]+'" aria-hidden="true"><polygon points="'+hexAt(t.x,t.y,HS)+'" fill="'+tileBg(t)+'"/>'+hexTile(t)+'<polygon points="'+hexAt(t.x,t.y,HS)+'" '+stroke(BONE,2.5)+'/></svg>';
+const tilePic=t=>'<svg class="pic" viewBox="-30 -34 60 68" aria-hidden="true"><polygon points="'+hexAt(0,0,HS)+'" fill="'+tileBg(t)+'"/>'+hexTile(t,1)+'<polygon points="'+hexAt(0,0,HS)+'" '+stroke(BONE,2.5)+'/></svg>';
 const tileCol=t=>t.type=='prop'?grpCol(t.g):tileBg(t);
 // a tile without text, small enough to stand beside its name
 const mini=t=>'<svg class="mini" viewBox="-30 -34 60 68" aria-hidden="true"><polygon points="'+hexAt(0,0,30)+'" fill="'+tileBg(t)+'"/>'+(t.type=='prop'?'<rect clip-path="url(#tileClip)" x="-30" y="-32" width="60" height="34" fill="'+grpCol(t.g)+'"/>':'<g transform="scale(1.35)">'+tileIcon(t)+'</g>')+'<polygon points="'+hexAt(0,0,30)+'" '+stroke(BONE,4)+'/></svg>';
@@ -1309,65 +1367,76 @@ function classicTile(t){
   const a=((t.rot%360)+360)%360,rot=a>90&&a<=270?a-180:a; // keep text upright
   const dark=t.type=='prop'||t.type=='co'||t.type=='tr',ink=dark?INK:BONE;
   // the tiles are narrow but long, so name and price run along their length
-  const dir=Math.atan((t.py-t.by)/(t.px-t.bx||1e-6))*180/Math.PI,T=(y,s)=>'<text y="'+y+'" fill="'+ink+'" style="font-size:'+fit(s,64,13).toFixed(1)+'px">'+s+'</text>';
+  const dir=Math.atan((t.py-t.by)/(t.px-t.bx||1e-6))*180/Math.PI,T=(y,s)=>'<text y="'+y+'" fill="'+ink+'" style="font-size:'+fit(s,64*t.len,13).toFixed(1)+'px">'+s+'</text>';
   if(!t.j)return '<g transform="translate('+t.x.toFixed(1)+' '+(t.y-6).toFixed(1)+')">'+tileIcon(t)+'<text y="24" fill="'+ink+'" style="font-size:'+fit(t.label,54,12).toFixed(1)+'px">'+t.label+'</text></g>';
   return (t.type=='prop'?'<polygon points="'+ptsStr(t.barPoly)+'" fill="'+grpCol(t.g)+'"/>':'')+
     (t.owner>=0?'<polygon points="'+ptsStr(t.ownerPoly)+'" fill="'+COL[t.owner]+'"/><text x="'+t.ownerPoly.reduce((a,p)=>a+p[0]/4,0).toFixed(1)+'" y="'+(t.ownerPoly.reduce((a,p)=>a+p[1]/4,0)+3.6).toFixed(1)+'" fill="#fff" style="font-size:10.5px">'+(t.owner+1)+'</text>':'')+
     (t.type=='prop'&&t.owner>=0?'<g transform="translate('+t.bx.toFixed(1)+' '+t.by.toFixed(1)+') rotate('+rot.toFixed(1)+') scale(.72)"><rect x="-26" y="-8" width="52" height="15" rx="3" fill="'+BONE+'"/>'+sym(t,0)+'</g>':'')+
     (t.type=='prop'?'':'<g transform="translate('+t.bx.toFixed(1)+' '+t.by.toFixed(1)+') rotate('+rot.toFixed(1)+') scale(.8)">'+tileIcon(t)+'</g>')+
-    '<g transform="translate('+((t.x+t.prx)/2).toFixed(1)+' '+((t.y+t.pry)/2).toFixed(1)+') rotate('+dir.toFixed(1)+')">'+T(t.price?-2:4,clip(t.label,64,8))+(t.price?T(11,fm(t.price)):'')+'</g>';
+    '<g transform="translate('+((t.x+t.prx)/2).toFixed(1)+' '+((t.y+t.pry)/2).toFixed(1)+') rotate('+dir.toFixed(1)+')">'+T(t.price?-2:4,clip(t.label,64*t.len,8))+(t.price?T(11,fm(t.price)):'')+'</g>';
 }
 function drawBoardOnly(){
   const cur=S.pl[S.turn].pos,selG=peek&&tiles[sel].type=='prop'?tiles[sel].g:-1;
-  const order=[...tiles].sort((a,b)=>rank(a)-rank(b)); // highlighted tiles last, so neighbours never cover the outline
+  const order=[...tiles].sort((a,b)=>a.py-b.py); // from back to front, so a tile hides the side of the one behind it; outlines on top of all
   function rank(t){return peek&&t.i==sel?3:t.i==cur?2:t.g===selG&&t.type=='prop'?1:0}
-  $('bgL').innerHTML=order.map(t=>{
-    const r=rank(t),info=t.name+(t.price?', '+fm(t.price)+(t.owner>=0?', milik '+pName(t.owner)+', sewa '+fm(rent(t)):', belum dimiliki'):'');
-    return '<g data-i="'+t.i+'"><title>'+info+'</title><polygon class="tile-bg" points="'+ptsStr(t.poly)+'" fill="'+tileBg(t)+'"/>'+
-      (C.boardStyle=='hex'?hexTile(t):classicTile(t))+
-      (r?'<polygon points="'+ptsStr(t.poly)+'" '+stroke(r==2?MUSTARD:'#fff',r==1?2.5:4.5)+'/>':'')+'</g>';
-  }).join('');
+  $('bgL').innerHTML='<path opacity=".3" d="'+tiles.map(t=>'M'+t.poly.map(p=>p[0].toFixed(1)+','+(p[1]+17).toFixed(1)).join('L')+'Z').join('')+'"/>'+order.map(t=>{
+    const info=t.name+(t.price?', '+fm(t.price)+(t.owner>=0?', milik '+pName(t.owner)+', sewa '+fm(rent(t)):', belum dimiliki'):'');
+    return '<g data-i="'+t.i+'"><title>'+info+'</title>'+wall(t,10*t.sx)+'<polygon class="tile-bg" points="'+ptsStr(t.poly)+'" fill="'+tileBg(t)+'"/>'+
+      (C.boardStyle=='hex'?hexTile(t):classicTile(t))+'</g>';
+  }).join('')+tiles.filter(rank).sort((a,b)=>rank(a)-rank(b)).map(t=>'<polygon pointer-events="none" points="'+ptsStr(t.poly)+'" '+stroke(rank(t)==2?MUSTARD:'#fff',rank(t)==1?2.5:4.5)+'/>').join('');
   drawTokens();
 }
 
 // pawns stand on the floor beside their tile, so they never hide its name; pawns sharing a tile line up in pairs
 function tokXY(k,pos){
-  const t=tiles[pos],l=Math.hypot(CX-t.px,CY-t.py),u=[(CX-t.px)/l,(CY-t.py)/l],hexB=C.boardStyle=='hex',d=hexB?54:0;
+  const t=tiles[pos],[fx,fy]=t.flat,l=Math.hypot(CX-fx,CY-fy),u=[(CX-fx)/l,(CY-fy)/l],hexB=C.boardStyle=='hex',d=hexB?58:0;
   const m=S.pl.map((_,j)=>j).filter(j=>S.pl[j].alive&&S.pl[j].pos==pos&&!(S.anim&&j==S.turn)),i=m.indexOf(k);
   let v=0,w=0;
   if(i>=0&&m.length>1){v=i%2||i+1<m.length?(i%2-.5)*27:0;w=Math.floor(i/2)*27}
-  return [t.px+u[0]*(d+w)-u[1]*v,t.py+u[1]*(d+w)+u[0]*v];
+  const y=fy+u[1]*(d+w)+u[0]*v;
+  return [...tilt([fx+u[0]*(d+w)-u[1]*v,y]),near(y)];
+}
+// a turned wooden pawn: foot, body and ball, each shaded as a round shape
+function pawn(k){
+  const foot='M-13,11V14a13,5 0 0 0 26,0V11a13,5 0 0 0 -26,0Z',body='M-10,11C-9,2 -5,1 -4.5,-7H4.5C5,1 9,2 10,11a10,4 0 0 1 -20,0Z';
+  return '<g stroke="'+BONE+'" stroke-width="4" stroke-linejoin="round"><path d="'+foot+body+'"/><circle cy="-13" r="8.5"/></g>'+
+    [foot,body].map(d=>'<path d="'+d+'" fill="'+COL[k]+'"/><path d="'+d+'" fill="url(#round)"/>').join('')+'<ellipse cy="-6.5" rx="6.5" ry="2.4" fill="'+COL[k]+'"/><circle cy="-13" r="8.5" fill="'+COL[k]+'"/><circle cy="-13" r="8.5" fill="url(#ball)"/>'+
+    '<text y="12.5" fill="#fff" style="font-size:13px">'+(k+1)+'</text>';
 }
 // tokens live in a persistent layer; every position change is replayed as one hop per tile
 function drawTokens(){
   const L=$('tokL'),z=C.boardStyle=='hex'?1.05:.8,fresh=L.children.length!==P;
-  if(fresh)L.innerHTML=S.pl.map((_,k)=>'<g><circle r="22" fill="none" stroke="'+BONE+'" stroke-width="3"><animate attributeName="r" values="18;25;18" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.25;1" dur="1.4s" repeatCount="indefinite"/></circle><g><g transform="scale('+z+')"><path d="M-13,15q0,-13 7,-17a9,9 0 1 1 12,0q7,4 7,17z" fill="'+COL[k]+'" stroke="'+BONE+'" stroke-width="2.5" stroke-linejoin="round"/><text y="12.5" fill="#fff" style="font-size:13px">'+(k+1)+'</text></g></g></g>').join('');
+  if(fresh)L.innerHTML=S.pl.map((_,k)=>'<g><g transform="translate(0 15) scale(1 .5)"><circle r="22" fill="none" stroke="'+BONE+'" stroke-width="3"><animate attributeName="r" values="21;30;21" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.25;1" dur="1.4s" repeatCount="indefinite"/></circle></g><ellipse cx="3" cy="17" rx="16" ry="6" opacity=".4"/><g><g transform="scale('+z+')">'+pawn(k)+'</g></g></g>').join('');
+  if(fresh)L._els=[...L.children];
   S.pl.forEach((p,k)=>{
-    const el=L.children[k],[x,y]=tokXY(k,p.pos),at=x.toFixed(1)+' '+y.toFixed(1);
+    const el=L._els[k],[x,y,scale]=tokXY(k,p.pos),at=x.toFixed(1)+' '+y.toFixed(1);el._y=y;
     el.style.display=p.alive?'':'none';
     el.firstChild.style.display=k==S.turn?'':'none';
     if(el._pos===p.pos&&el._at===at)return;
     const from=el._pos,lapped=el._laps!==p.laps;el._pos=p.pos;el._laps=p.laps;el._at=at;
-    if(!G){el.setAttribute('transform','translate('+at+')');return}
-    if(fresh||from==null){G.set(el,{x,y});return}
+    if(!G){el.setAttribute('transform','translate('+at+') scale('+scale+')');return}
+    if(fresh||from==null){G.set(el,{x,y,scale,svgOrigin:'0 0'});return}
     // queue hops after any still-running ones so the token never cuts across the board
     const tl=el._tl&&el._tl.isActive()?el._tl:(el._tl=G.timeline());
-    if(from===p.pos){tl.to(el,{x,y,duration:.2});return} // only making room for another pawn
-    const hop=(xy,d,h)=>tl.to(el,{x:xy[0],y:xy[1],duration:d,ease:'power1.inOut'})
+    if(from===p.pos){tl.to(el,{x,y,scale,duration:.2});return} // only making room for another pawn
+    const hop=(xy,d,h)=>tl.to(el,{x:xy[0],y:xy[1],scale:xy[2],duration:d,ease:'power1.inOut'})
       .to(el.lastChild,{keyframes:[{y:-h,duration:d/2,ease:'power1.out'},{y:0,duration:d/2,ease:'power1.in'}]},'<');
     const fwd=(p.pos-from+T)%T,back=T-fwd;
-    if(p.jail&&p.pos==N-1)hop([x,y],.55,40); // sent to jail: one big jump
+    if(p.jail&&p.pos==N-1)hop([x,y,scale],.55,40); // sent to jail: one big jump
     else{
       // passing START is always forward; only "Mundur" cards walk back
       const dir=!lapped&&back<fwd&&back<=6?-1:1,n=dir>0?fwd:back,d=Math.max(.04,walkMs(k)/1000*.9);
-      for(let s=1;s<=n;s++)hop(tokXY(k,(from+dir*s+T)%T),d,7);
+      for(let s=1;s<=n;s++)hop(tokXY(k,(from+dir*s+T)%T),d,16);
     }
     const left=tl.duration()-tl.time();tl.timeScale(left>1.5?left/1.5:1); // catch up if bots outrun the animation
   });
+  // a pawn nearer to the eye stands in front
+  const order=[...L._els].sort((a,b)=>a._y-b._y);if(order.some((e,i)=>L.children[i]!==e))L.append(...order);
 }
 
 // cash numbers count up/down and flash green/red; survives #pls re-renders by querying live DOM
 function tweenCash(){
+  if(!CALM)moneyFx();
   S.pl.forEach((p,k)=>{
     const to=Math.round(p.cash),key='c'+k,cell=()=>$('pls').querySelector('[data-k="'+k+'"] .cash');
     if(!G||shown[key]==null){shown[key]=to;cashT[k]=to;return}
@@ -1440,7 +1509,6 @@ function draw(){
   $('aucBtn').disabled=!cb||S.phase!='buy'||!aucBidders().length;
   $('skip').disabled=!cb;
 
-  $('feed').innerHTML=choice&&!botTurn?'':[...$('log').children].slice(0,cur.jail&&!botTurn?1:2).map(d=>'<div>'+d.innerHTML+'</div>').join('');
   $('play').hidden=peek;$('info').hidden=!peek;
   if(peek)info();
   hold();renderAsk();
@@ -1683,7 +1751,7 @@ function setZoom(z,cx,cy){
 function focusTile(i,smooth){
   // SVG elements have no offsetLeft, so measure against the scroll box
   const sc=$('board-scroll'),r=$('board').getBoundingClientRect(),sr=sc.getBoundingClientRect(),t=tiles[i],k=r.width/VB[2],q=.8*k/zoom;
-  sc.scrollTo({left:sc.scrollLeft+r.left-sr.left+(t.px-VB[0])*k-sc.clientWidth/2-(t.px-CX)*q,top:sc.scrollTop+r.top-sr.top+(t.py-VB[1])*k-sc.clientHeight/2-(t.py-CY)*q,behavior:smooth?'smooth':'auto'});
+  sc.scrollTo({left:sc.scrollLeft+r.left-sr.left+(t.px-VB[0])*k-sc.clientWidth/2-(t.px-VB[0]-VB[2]/2)*q,top:sc.scrollTop+r.top-sr.top+(t.py-VB[1])*k-sc.clientHeight/2-(t.py-VB[1]-VB[3]/2)*q,behavior:smooth?'smooth':'auto'});
 }
 const follow=()=>{if(followOn&&zoom>1)focusTile(S.pl[S.turn].pos)};
 $('zoomR').oninput=()=>{setZoom($('zoomR').value/100);follow()};$('zReset').onclick=()=>setZoom(1);

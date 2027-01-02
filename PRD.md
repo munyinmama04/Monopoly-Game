@@ -311,7 +311,7 @@ Cara menang dipilih saat membuat permainan baru.
 - Di Pengaturan, harga kota diatur dengan dua angka: harga kota pertama dan kenaikannya. Nama 30 kota bisa diubah satu per satu, dan harga tiap kota tampil di atas namanya.
 - Sebelum permainan yang sedang berjalan dihapus oleh Mulai Baru, game bertanya dulu.
 - Simpan otomatis. Lemparan dadu tidak bisa diulang dengan menutup game.
-- Riwayat kejadian, serta grafik dan statistik di akhir permainan.
+- Riwayat kejadian di tombol menu, serta grafik dan statistik di akhir permainan. Riwayat tidak tampil di layar utama.
 
 ### Tampilan
 
@@ -337,6 +337,16 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 - Lelang, tawaran, dan jual petak muncul di tengah papan tanpa menggelapkan layar. Sudut pemain yang harus menjawab menyala.
 - Saat uang kurang, petak yang bisa dijual tampil sebagai gambar petaknya beserta harganya.
 - Dadu berbentuk segi delapan tiga dimensi. Dadu berputar saat dilempar, lalu berhenti dengan angka hasilnya menghadap pemain. Jika perangkat diatur untuk mengurangi gerakan, hasilnya langsung tampil.
+- Layar utama memadukan gambar datar dan benda tiga dimensi:
+  - Papan miring 25 derajat, seperti dilihat dari depan meja. Petak di sisi jauh lebih kecil daripada petak di sisi dekat. Kedua gaya papan dan semua ukuran peta memakai kemiringan yang sama.
+  - Nama, harga, ikon, bangunan, dan pion berdiri tegak menghadap pemain, supaya tetap mudah dibaca. Di gaya klasik, nama dan harga mengikuti arah petaknya.
+  - Pion yang lebih dekat menutupi pion di belakangnya.
+  - Petak, panel tengah, dan tombol punya sisi samping, sehingga terlihat tebal. Tombol turun saat ditekan.
+  - Pion berbentuk pion kayu bulat dan melompat dari petak ke petak.
+  - Bangunan punya dinding samping dan atap. Bangunan baru jatuh dari atas ke petaknya.
+  - Kartu Dana dan Peluang terbang dari petaknya dengan sisi belakang di depan, lalu berbalik.
+  - Setiap perubahan uang mengirim koin berputar dari pembayar ke penerima, termasuk dari dan ke kas bank.
+- Jika perangkat diatur untuk mengurangi gerakan, koin, bangunan jatuh, dan kartu berbalik tidak dimainkan.
 - Layar Permainan Baru menampilkan semua pilihan sebagai tombol.
 - Di semua layar, kartu yang mewakili petak memakai warna dan ikon petak itu di papan, dan nama pemain memakai warna pemainnya.
 - Layar pemenang berwarna sesuai pemenangnya, dengan grafik kekayaan dan tabel peringkat.
@@ -393,6 +403,9 @@ Gaya yang dipilih Haamid adalah **Tegel**, seperti lantai tegel kunci. Gambar co
 | F45 | Isi kartu mengikuti daftar Monopoly klasik, dengan nominal yang disesuaikan | Selesai |
 | F46 | Petak tujuan tidak berpengaruh jika angka dadu kembar | Selesai |
 | F47 | Berhenti tepat di START: boleh menaikkan satu kota tanpa bayar | Selesai |
+| F48 | Riwayat tidak tampil di layar utama | Selesai |
+| F49 | Petak, pion, bangunan, kartu, koin, dan tombol berbentuk tiga dimensi | Selesai |
+| F50 | Papan miring seperti dilihat dari depan meja | Selesai |
 
 Diperbaiki juga saat pengerjaan: dalam mode Pemain 1 melawan bot, lelang yang dimulai manusia dulu menampilkan tombol tawar untuk bot. Sekarang bot menawar sendiri.
 
@@ -427,6 +440,13 @@ Diuji pada 1 dan 2 Januari 2027 di browser komputer. K1 sampai K5, K7, K11, K14,
 | K23 | Di START hanya satu kota sendiri yang bisa naik satu tingkat, tanpa bayar dan dengan kuota yang benar | Lulus |
 
 ### Rincian uji
+
+Uji pada 2 Januari 2027, setelah F48 sampai F50:
+
+- Semua pemeriksaan aturan diulang, ditambah 4.200 pertandingan antarbot. Tidak ada yang gagal atau macet.
+- Di papan miring, sentuhan di tengah setiap petak mengenai petak yang benar di kedua gaya papan, dan pion mendarat di tempatnya.
+- Tata letak papan dan kartu diperiksa di 7 ukuran layar, jendela di 7 ukuran, dan ukuran peta di 3 ukuran. Tidak ada yang terpotong.
+- Gerakan kartu, koin, dan bangunan diperiksa lewat gambar di beberapa saat. Kelancarannya di tablet asli belum diuji.
 
 Uji pada 2 Januari 2027, setelah F40 sampai F47:
 
